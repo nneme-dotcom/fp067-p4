@@ -1,6 +1,6 @@
 // Un entrenamiento: fecha, lugar, notas, sus drills en orden y los botones para decir si voy o no.
 // Es la pantalla que se abre al tocar un aviso.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -35,19 +35,24 @@ export default function TrainingScreen({ route, navigation }: Props) {
   const [saving, setSaving] = useState<Answer | null>(null);
   const [saveError, setSaveError] = useState(false);
   const insets = useSafeAreaInsets();
+  // Número de la última lectura. Si empieza otra, el resultado de la anterior se descarta.
+  const lastLoad = useRef(0);
 
   const load = useCallback(async () => {
+    const thisLoad = ++lastLoad.current;
     try {
       const found = await getTraining(id);
+      const list = await Promise.all((found?.drillIds ?? []).map((drillId) => getDrill(drillId)));
+      const saved = found && playerId ? await getAnswer(id, playerId) : null;
+      if (thisLoad !== lastLoad.current) return;
+
       setTraining(found);
-      if (found) {
-        const list = await Promise.all(found.drillIds.map((drillId) => getDrill(drillId)));
-        // getDrill devuelve null si el drill está retirado o ya no existe: esos no se enseñan.
-        setDrills(list.filter((drill) => drill !== null));
-        setAnswer(playerId ? await getAnswer(id, playerId) : null);
-      }
+      // getDrill devuelve null si el drill está retirado o ya no existe: esos no se enseñan.
+      setDrills(list.filter((drill) => drill !== null));
+      setAnswer(saved);
       setError(false);
     } catch {
+      if (thisLoad !== lastLoad.current) return;
       setError(true);
     }
     setLoading(false);
@@ -69,6 +74,11 @@ export default function TrainingScreen({ route, navigation }: Props) {
     setRefreshing(false);
   }
 
+  function retry() {
+    setLoading(true);
+    load();
+  }
+
   async function respond(next: Answer) {
     if (!playerId) return;
     setSaving(next);
@@ -76,6 +86,8 @@ export default function TrainingScreen({ route, navigation }: Props) {
     try {
       await saveAnswer(id, playerId, next);
       setAnswer(next);
+      // Se vuelve a leer: una lectura empezada antes de guardar traería la respuesta anterior.
+      load();
     } catch {
       setSaveError(true);
     }
@@ -89,10 +101,11 @@ export default function TrainingScreen({ route, navigation }: Props) {
       </View>
     );
   }
-  if (error) {
+  // Si ya hay algo en pantalla, un fallo al volver a leer no lo quita.
+  if (error && !training) {
     return (
       <View style={styles.center}>
-        <Message icon="cloud-offline-outline" text="Could not load this training. Check your connection." action="Retry" onPress={load} />
+        <Message icon="cloud-offline-outline" text="Could not load this training. Check your connection." action="Retry" onPress={retry} />
       </View>
     );
   }

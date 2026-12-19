@@ -1,6 +1,6 @@
 // Pantalla de inicio: los entrenamientos a los que está convocada la jugadora, con su respuesta.
 // La primera vez, como todavía no se sabe quién es, enseña la lista de jugadoras para elegir.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
@@ -36,14 +36,20 @@ export default function TrainingsScreen({ navigation }: Props) {
   const insets = useSafeAreaInsets();
   const playerId = player?.id;
 
+  // Número de la última lectura. Si empieza otra (por ejemplo, de otra jugadora), la anterior se descarta.
+  const lastLoad = useRef(0);
+
   const load = useCallback(async () => {
     if (!playerId) return;
+    const thisLoad = ++lastLoad.current;
     try {
       const trainings = await getMyTrainings(playerId);
       const answers = await Promise.all(trainings.map((t) => getAnswer(t.id, playerId)));
+      if (thisLoad !== lastLoad.current) return;
       setRows(trainings.map((training, i) => ({ training, answer: answers[i] })));
       setError(false);
     } catch {
+      if (thisLoad !== lastLoad.current) return;
       setError(true);
     }
     setLoading(false);
@@ -62,6 +68,11 @@ export default function TrainingsScreen({ navigation }: Props) {
       load();
     }, [load, noticeCount]),
   );
+
+  function retry() {
+    setLoading(true);
+    load();
+  }
 
   async function refresh() {
     setRefreshing(true);
@@ -122,7 +133,7 @@ export default function TrainingsScreen({ navigation }: Props) {
         loading ? (
           <Skeleton cards={3} />
         ) : error ? (
-          <Message icon="cloud-offline-outline" text="Could not load your trainings. Check your connection." action="Retry" onPress={load} />
+          <Message icon="cloud-offline-outline" text="Could not load your trainings. Check your connection." action="Retry" onPress={retry} />
         ) : (
           <Message icon="calendar-outline" text="You have not been called up for any training yet." />
         )

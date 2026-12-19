@@ -10,7 +10,7 @@ type PlayerContextValue = {
   player: Player | null;
   choosePlayer: (player: Player) => void;
   pushStatus: PushStatus;
-  /** Cuántos avisos han llegado con la app abierta: al cambiar, las pantallas vuelven a leer los datos. */
+  /** Sube con cada aviso recibido y al volver a la app: al cambiar, las pantallas vuelven a leer los datos. */
   noticeCount: number;
   retryPush: () => void;
 };

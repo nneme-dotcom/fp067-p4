@@ -1,6 +1,6 @@
 // Punto de entrada: carga las fuentes y la jugadora guardada, prepara los avisos push y monta la navegación.
-import { useCallback, useEffect, useState } from 'react';
-import { ActivityIndicator, PermissionsAndroid, Platform, Pressable, Text, View } from 'react-native';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, AppState, PermissionsAndroid, Platform, Pressable, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { createNavigationContainerRef, DarkTheme, LinkingOptions, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
@@ -98,6 +98,9 @@ export default function App() {
   // Aviso recibido con la app abierta.
   const [notice, setNotice] = useState<Notice | null>(null);
   const [noticeCount, setNoticeCount] = useState(0);
+  // La jugadora de ahora mismo, para saber si ha cambiado mientras se esperaba el token.
+  const currentPlayer = useRef<Player | null>(null);
+  currentPlayer.current = player;
 
   // Al abrir la app se recupera la jugadora guardada. Si falla la lectura, se vuelve a preguntar.
   useEffect(() => {
@@ -120,6 +123,8 @@ export default function App() {
       const allowed = await askPermission();
       // El token se guarda aunque no haya permiso: con la app abierta los avisos llegan igual.
       const token = await getToken(getMessaging());
+      // Si mientras tanto se ha elegido a otra jugadora, este registro ya no vale: lo hace el de la nueva.
+      if (currentPlayer.current?.id !== player.id) return;
       await saveDevice(token, player.id);
       setPushStatus(allowed ? 'ready' : 'denied');
     } catch (error) {
@@ -154,6 +159,14 @@ export default function App() {
       stopMessages();
       stopOpened();
     };
+  }, []);
+
+  // Al volver a la app sin tocar el aviso, las pantallas también vuelven a leer los datos.
+  useEffect(() => {
+    const listener = AppState.addEventListener('change', (state) => {
+      if (state === 'active') setNoticeCount((count) => count + 1);
+    });
+    return () => listener.remove();
   }, []);
 
   // APP CERRADA: si se ha abierto tocando una notificación, aquí se recupera.
@@ -213,7 +226,13 @@ export default function App() {
                 es el de la pestaña del navegador */}
             <Stack.Screen name="Trainings" component={TrainingsScreen} options={{ headerTitle: 'VBE Eagles', headerRight: undefined }} />
             <Stack.Screen name="ChoosePlayer" component={ChoosePlayerScreen} options={{ headerTitle: 'Player' }} />
-            <Stack.Screen name="Training" component={TrainingScreen} options={{ headerTitle: 'Training' }} />
+            {/* getId: una pantalla por entrenamiento. Si ya está abierta se reutiliza, y dos distintos nunca comparten datos */}
+            <Stack.Screen
+              name="Training"
+              component={TrainingScreen}
+              getId={({ params }) => params.id}
+              options={{ headerTitle: 'Training' }}
+            />
             <Stack.Screen name="Drills" component={DrillsScreen} options={{ headerTitle: 'Drills' }} />
             <Stack.Screen name="Detail" component={DetailScreen} options={{ headerTitle: 'Drill' }} />
             <Stack.Screen name="Video" component={VideoScreen} options={{ headerTitle: 'Video' }} />

@@ -142,10 +142,11 @@ export default function App() {
     if (!HAS_PUSH) return;
     // APP ABIERTA: Android no enseña nada, así que la app pinta su propio cartel.
     const stopMessages = onMessage(getMessaging(), (message) => {
-      const trainingId = message.data?.trainingId;
-      if (typeof trainingId !== 'string') return;
+      // Los mensajes de prueba de la consola de Firebase no traen entrenamiento: se enseñan igual, sin nada que abrir.
+      const id = message.data?.trainingId;
+      const trainingId = typeof id === 'string' ? id : undefined;
       setNotice({ title: message.notification?.title ?? 'VBE Eagles', body: message.notification?.body ?? '', trainingId });
-      setNoticeCount((count) => count + 1);
+      if (trainingId) setNoticeCount((count) => count + 1);
     });
     // APP EN SEGUNDO PLANO: se ha tocado la notificación y la app vuelve a primer plano.
     const stopOpened = onNotificationOpenedApp(getMessaging(), openFromMessage);
@@ -224,7 +225,7 @@ export default function App() {
             onClose={() => setNotice(null)}
             onOpen={() => {
               setNotice(null);
-              openTraining(notice.trainingId);
+              if (notice.trainingId) openTraining(notice.trainingId);
             }}
           />
         ) : null}

@@ -9,7 +9,7 @@
   <p class="empty" role="status">Loading trainings…</p>
 } @else if (failed()) {
   <p class="alert alert-danger" role="alert">
-    The trainings could not be loaded. Check the Firebase emulator.
+    The trainings could not be loaded. Check your connection and reload the page.
   </p>
 } @else {
   @for (block of blocks(); track block.name) {

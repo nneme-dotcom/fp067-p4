@@ -1,0 +1,23 @@
+<section class="card p-4 mx-auto" style="max-width: 26rem" aria-labelledby="login-title">
+  <h2 id="login-title" class="section-title mb-3">Coach sign in</h2>
+  <p>Sign in to plan trainings, call up players and manage the match calendar.</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="mb-3">
+      <label for="email" class="form-label">Email</label>
+      <input id="email" type="email" class="form-control" formControlName="email" autocomplete="username" required />
+    </div>
+    <div class="mb-3">
+      <label for="password" class="form-label">Password</label>
+      <input id="password" type="password" class="form-control" formControlName="password" autocomplete="current-password" required />
+    </div>
+
+    @if (problem(); as text) {
+      <p class="alert alert-danger" role="alert">{{ text }}</p>
+    }
+
+    <button type="submit" class="btn btn-eagles btn-touch w-100" [disabled]="working()">
+      {{ working() ? 'Signing in…' : 'Sign in' }}
+    </button>
+  </form>
+</section>

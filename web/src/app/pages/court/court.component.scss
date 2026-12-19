@@ -49,7 +49,7 @@
   flex-direction: column;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.1);
+  border: 1px solid var(--eagles-line);
   border-radius: var(--eagles-radius);
   background: var(--eagles-surface);
 }
@@ -117,7 +117,7 @@
     font-weight: 600;
     letter-spacing: 0.14em;
     text-transform: uppercase;
-    color: var(--eagles-lime);
+    color: var(--eagles-accent);
   }
 
   p { margin: 0 0 0.5rem; }

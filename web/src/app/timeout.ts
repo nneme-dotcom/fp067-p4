@@ -1,4 +1,4 @@
-/** El emulador no ha contestado a tiempo. */
+/** Firebase no ha contestado a tiempo. */
 export class TimeoutError extends Error {}
 
 /**

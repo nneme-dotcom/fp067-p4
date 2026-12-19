@@ -3,7 +3,7 @@
 @if (trainings() === null) {
   <p role="status">Loading training…</p>
 } @else if (failed()) {
-  <p class="alert alert-danger" role="alert">The training could not be loaded. Check the Firebase emulator.</p>
+  <p class="alert alert-danger" role="alert">The training could not be loaded. Check your connection and reload the page.</p>
 } @else if (training(); as t) {
   <header class="card hero mb-4">
     <div class="hero-text">
@@ -32,7 +32,7 @@
       <h3 id="responses-title" class="section-title mb-3">Responses</h3>
 
       @if (responsesFailed()) {
-        <p class="alert alert-danger" role="alert">The responses could not be loaded. Check the Firebase emulator.</p>
+        <p class="alert alert-danger" role="alert">The responses could not be loaded. Check your connection and reload the page.</p>
       } @else if (groups(); as list) {
         <div class="groups" aria-live="polite">
           @for (group of list; track group.kind) {
@@ -74,6 +74,8 @@
               <span class="drill"><span class="number">{{ i + 1 }}</span>Drill no longer available</span>
             }
           </li>
+        } @empty {
+          <li class="nobody">No drills yet. Add them with “Edit”.</li>
         }
       </ol>
     </section>

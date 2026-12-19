@@ -1,0 +1,90 @@
+<div class="d-flex align-items-center justify-content-between gap-2 mb-4">
+  <h2 class="section-title mb-0">Calendar</h2>
+  <button type="button" class="btn btn-eagles btn-touch" [disabled]="saving()" (click)="open()">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New match
+  </button>
+</div>
+
+@if (editing()) {
+  <form class="card p-3 mb-4" [formGroup]="form" (ngSubmit)="save()" novalidate aria-labelledby="match-title">
+    <h3 id="match-title" class="month">{{ editing() === 'new' ? 'New match' : 'Edit match' }}</h3>
+    <div class="row g-3">
+      <div class="col-sm-6">
+        <label for="opponent" class="form-label">Opponent</label>
+        <input id="opponent" type="text" class="form-control" formControlName="opponent" autocomplete="off" required />
+      </div>
+      <div class="col-sm-6">
+        <label for="side" class="form-label">Home or away</label>
+        <select id="side" class="form-select" formControlName="side">
+          <option value="home">Home</option>
+          <option value="away">Away</option>
+        </select>
+      </div>
+      <div class="col-6 col-sm-3">
+        <label for="match-date" class="form-label">Date</label>
+        <input id="match-date" type="date" class="form-control" formControlName="date" required />
+      </div>
+      <div class="col-6 col-sm-3">
+        <label for="match-time" class="form-label">Time (optional)</label>
+        <input id="match-time" type="time" class="form-control" formControlName="time" />
+      </div>
+      <div class="col-sm-6">
+        <label for="match-place" class="form-label">Place (optional)</label>
+        <input id="match-place" type="text" class="form-control" formControlName="place" />
+      </div>
+    </div>
+
+    @if (submitted() && form.invalid) {
+      <p class="alert alert-danger mt-3 mb-0" role="alert">Enter the opponent and a valid date. Texts can have up to 80 letters.</p>
+    }
+
+    <div class="d-flex flex-wrap gap-2 mt-3">
+      <button type="submit" class="btn btn-eagles btn-touch" [disabled]="saving()">
+        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>{{ saving() ? 'Saving…' : 'Save match' }}
+      </button>
+      <button type="button" class="btn btn-outline-secondary btn-touch" (click)="close()">Cancel</button>
+      @if (editing() !== 'new') {
+        <button type="button" class="btn btn-outline-danger btn-touch ms-auto" [disabled]="saving()" (click)="remove()">
+          <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+        </button>
+      }
+    </div>
+  </form>
+}
+
+@if (matches() === null) {
+  <p class="empty" role="status">Loading calendar…</p>
+} @else if (failed()) {
+  <p class="alert alert-danger" role="alert">
+    The calendar could not be loaded. Check your connection and reload the page.
+  </p>
+} @else {
+  @for (month of months(); track month.name) {
+    <section class="mb-4" [attr.aria-label]="month.name">
+      <h3 class="month">{{ month.name }}</h3>
+      <ul class="list-unstyled d-grid gap-2 mb-0">
+        @for (match of month.matches; track match.id) {
+          <li>
+            <!-- Al pulsar un partido se abre el formulario con sus datos. Mientras se guarda otro, hay que esperar -->
+            <button type="button" class="match" [disabled]="saving()" (click)="open(match)">
+              <span class="day">
+                <span class="day-number">{{ format(match, 'd') }}</span>
+                <span class="day-name">{{ format(match, 'EEE') }}</span>
+              </span>
+              <span class="info">
+                <span class="name">{{ match.home ? 'vs' : 'at' }} {{ match.opponent }}</span>
+                <span class="meta">
+                  {{ match.time ? format(match, 'h:mm a') : 'Time to be confirmed' }}{{ match.place ? ' · ' + match.place : '' }}
+                </span>
+              </span>
+              <span class="side" [class.home]="match.home">{{ match.home ? 'Home' : 'Away' }}</span>
+              <i class="bi bi-pencil-square" aria-hidden="true"></i>
+            </button>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p class="empty">There are no matches yet. Add the first one with “New match”.</p>
+  }
+}

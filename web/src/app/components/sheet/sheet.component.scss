@@ -19,13 +19,11 @@
   color: var(--sh-ink);
 }
 
-@media (prefers-color-scheme: dark) {
-  .sheet {
-    --sh-panel: #151f29;
-    --sh-ink: #e7edf2;
-    --sh-muted: #93a2b0;
-    --sh-line: #26323e;
-  }
+:host-context([data-bs-theme='dark']) .sheet {
+  --sh-panel: #151f29;
+  --sh-ink: #e7edf2;
+  --sh-muted: #93a2b0;
+  --sh-line: #26323e;
 }
 
 .sheet-title {

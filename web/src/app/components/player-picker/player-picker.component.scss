@@ -16,7 +16,7 @@
   cursor: pointer;
 
   &:hover { background: var(--eagles-surface-hover); }
-  &.called { border-color: var(--eagles-lime); }
+  &.called { border-color: var(--eagles-accent); }
   .form-check-input { margin: 0; }
 }
 
@@ -26,7 +26,7 @@
   font-size: 1.4rem;
   line-height: 1;
   text-align: center;
-  color: var(--eagles-lime);
+  color: var(--eagles-accent);
 }
 
 .name { min-width: 0; overflow-wrap: anywhere; }

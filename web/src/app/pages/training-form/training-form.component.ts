@@ -150,14 +150,14 @@ export class TrainingFormComponent {
         if (!this.id()) this.selection.clear();
         this.notices.show({
           kind: 'danger',
-          text: 'The Firebase emulator is not answering. Keep this page open: the training will be saved when it is back.',
+          text: 'Firebase is not answering. Keep this page open: the training will be saved when it is back.',
         });
         await this.router.navigate(['/trainings']);
         return;
       }
       this.notices.show({
         kind: 'danger',
-        text: 'The training could not be saved. Check that the Firebase emulator is running.',
+        text: 'The training could not be saved. Check your connection and try again.',
       });
     } finally {
       this.saving.set(false);

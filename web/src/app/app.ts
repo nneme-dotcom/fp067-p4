@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, effect, inject, untracked } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
 import { HeaderComponent } from './components/header/header.component';
+import { AuthService } from './services/auth.service';
 import { DrillsService } from './services/drills.service';
 import { NoticeService } from './services/notice.service';
 import { PushService } from './services/push.service';
@@ -19,7 +20,11 @@ export class App {
   protected readonly notice = this.notices.notice;
 
   constructor() {
-    inject(PushService).start();
+    const auth = inject(AuthService);
+    const push = inject(PushService);
+    effect(() => {
+      if (auth.signedIn()) untracked(() => push.start());
+    });
   }
 
   protected dismiss(): void {

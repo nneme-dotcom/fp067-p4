@@ -9,7 +9,7 @@
 
 .part-count {
   margin-left: 0.25rem;
-  color: var(--eagles-lime);
+  color: var(--eagles-accent);
 }
 
 .field-error {
@@ -17,9 +17,4 @@
   color: var(--eagles-red);
 
   &:not(:empty) { margin-top: 0.35rem; }
-}
-
-/* Para que el icono del calendario se vea sobre el fondo oscuro */
-input[type='datetime-local'] {
-  color-scheme: dark;
 }

@@ -1,3 +1,4 @@
 {
-  "firestoreEmulator": "127.0.0.1:8180"
+  "firestoreEmulator": "127.0.0.1:8180",
+  "authEmulator": "127.0.0.1:9199"
 }

@@ -1,14 +1,13 @@
 import { EnvironmentInjector, Injectable, inject, runInInjectionContext, signal } from '@angular/core';
 import { Firestore, doc, serverTimestamp, setDoc } from '@angular/fire/firestore';
-import { Messaging, getToken, isSupported, onMessage } from '@angular/fire/messaging';
+import { Messaging, deleteToken, getToken, isSupported, onMessage } from '@angular/fire/messaging';
 import { Router } from '@angular/router';
-import { USES_EMULATOR } from '../emulator';
 import pushConfig from '../push.config.json';
 import { withTimeout } from '../timeout';
 import { NoticeService } from './notice.service';
 
 /** Cómo están los avisos en este navegador. */
-export type PushStatus = 'checking' | 'off' | 'working' | 'on' | 'blocked' | 'unsupported' | 'missingKey' | 'noEmulator' | 'failed';
+export type PushStatus = 'checking' | 'off' | 'working' | 'on' | 'blocked' | 'unsupported' | 'missingKey' | 'failed';
 
 /** Qué se le dice al entrenador cuando no se pueden activar. */
 const PROBLEMS: Partial<Record<PushStatus, string>> = {
@@ -16,8 +15,7 @@ const PROBLEMS: Partial<Record<PushStatus, string>> = {
   unsupported: 'This browser does not support push notifications.',
   missingKey:
     'Notifications are not set up yet: add the public VAPID key from the Firebase console to src/app/push.config.json.',
-  noEmulator: 'Notifications need the local Firebase emulator: run "npm run demo" and reload this page.',
-  failed: 'Notifications could not be turned on. Check your connection and that the emulator is running.',
+  failed: 'Notifications could not be turned on. Check your connection and try again.',
 };
 
 /** Todo lo de los avisos push: el permiso, el token y los mensajes que llegan. */
@@ -27,11 +25,11 @@ export class PushService {
   private readonly injector = inject(EnvironmentInjector);
   private readonly router = inject(Router);
   private readonly notices = inject(NoticeService);
-  private readonly usesEmulator = inject(USES_EMULATOR);
+  private listening = false;
 
   readonly status = signal<PushStatus>('checking');
 
-  /** Se llama una vez, al abrir la app. No pide ningún permiso. */
+  /** Se llama al entrar el entrenador: solo él recibe avisos en la web. No pide ningún permiso. */
   async start(): Promise<void> {
     if (!(await this.run(() => isSupported()))) {
       this.status.set('unsupported');
@@ -42,9 +40,6 @@ export class PushService {
 
     if (pushConfig.vapidKey.startsWith('YOUR_')) {
       this.status.set('missingKey');
-    } else if (!this.usesEmulator) {
-      // El dispositivo se guarda en el emulador, nunca en el Firestore real
-      this.status.set('noEmulator');
     } else if (Notification.permission === 'denied') {
       this.status.set('blocked');
     } else if (Notification.permission === 'granted') {
@@ -73,6 +68,16 @@ export class PushService {
 
     const problem = PROBLEMS[this.status()];
     if (problem) this.notices.show({ kind: 'danger', text: problem });
+  }
+
+  /** Al cerrar sesión: el token deja de valer y este navegador ya no recibe avisos. */
+  async stop(): Promise<void> {
+    if (this.status() === 'on') {
+      await this.run(() => deleteToken(this.injector.get(Messaging))).catch((err) =>
+        console.error('Could not turn off the notifications:', err),
+      );
+    }
+    this.status.set('checking');
   }
 
   /** Pide el token a Firebase Cloud Messaging y lo guarda en `devices`. */
@@ -105,6 +110,9 @@ export class PushService {
   }
 
   private listen(): void {
+    if (this.listening) return; // ya se hizo en una sesión anterior
+    this.listening = true;
+
     // Con la app a la vista, el navegador no enseña el aviso: lo enseñamos nosotros
     this.run(() =>
       onMessage(this.injector.get(Messaging), (message) =>

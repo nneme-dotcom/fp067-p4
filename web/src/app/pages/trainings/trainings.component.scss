@@ -10,7 +10,7 @@
   font-size: 1.15rem;
   font-weight: 400;
   letter-spacing: 0.06em;
-  color: var(--eagles-lime);
+  color: var(--eagles-accent);
 }
 
 .training {
@@ -27,7 +27,7 @@
   &:hover { background: var(--eagles-surface-hover); }
 
   &:focus-visible {
-    outline: 2px solid var(--eagles-lime);
+    outline: 2px solid var(--eagles-accent);
     outline-offset: 2px;
   }
 }
@@ -39,7 +39,7 @@
   text-align: center;
   font-family: var(--eagles-font-display);
   line-height: 1;
-  color: var(--eagles-lime);
+  color: var(--eagles-accent);
 }
 
 .day-number { font-size: 2.2rem; }

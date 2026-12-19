@@ -1,0 +1,75 @@
+.empty {
+  padding: 3rem 1rem;
+  text-align: center;
+  color: var(--eagles-text-soft);
+}
+
+.month {
+  margin-bottom: 0.6rem;
+  font-family: var(--eagles-font-display);
+  font-size: 1.15rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--eagles-accent);
+}
+
+.match {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  width: 100%;
+  padding: 0.75rem 1rem;
+  border: 0;
+  border-radius: var(--eagles-radius);
+  background: var(--eagles-surface-alt);
+  text-align: left;
+  color: var(--eagles-text);
+
+  &:hover { background: var(--eagles-surface-hover); }
+
+  &:focus-visible {
+    outline: 2px solid var(--eagles-accent);
+    outline-offset: 2px;
+  }
+}
+
+.day {
+  display: grid;
+  min-width: 3rem;
+  text-align: center;
+  font-family: var(--eagles-font-display);
+  line-height: 1;
+  color: var(--eagles-accent);
+}
+
+.day-number { font-size: 2.2rem; }
+.day-name { font-size: 1rem; letter-spacing: 0.06em; }
+
+.info {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.name { font-weight: 600; }
+
+.meta {
+  font-size: 0.85rem;
+  color: var(--eagles-text-soft);
+}
+
+/* En casa, en lima; fuera, solo con el borde */
+.side {
+  padding: 0.15rem 0.7rem;
+  border: 1px solid var(--eagles-text-muted);
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+
+  &.home {
+    border-color: var(--eagles-lime);
+    background: var(--eagles-lime);
+    color: var(--eagles-on-lime);
+  }
+}

@@ -3,6 +3,7 @@
   background:
     radial-gradient(ellipse at 90% 120%, rgba(106, 247, 120, 0.18), transparent 60%),
     var(--eagles-surface);
+  color: var(--eagles-text);
   border-bottom: 3px solid transparent;
   border-image: var(--eagles-gradient) 1;
 }
@@ -72,12 +73,12 @@
     &:hover { color: var(--eagles-text); }
 
     &.active {
-      border-color: var(--eagles-lime);
-      color: var(--eagles-lime);
+      border-color: var(--eagles-accent);
+      color: var(--eagles-accent);
     }
 
     &:focus-visible {
-      outline: 2px solid var(--eagles-lime);
+      outline: 2px solid var(--eagles-accent);
       outline-offset: 2px;
     }
   }

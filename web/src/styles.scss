@@ -1,7 +1,7 @@
 /* ==========================================================
    VBE Eagles Echternach · Estilos de toda la app
    Seguimos el estilo de la web del club (volleyball-echternach.lu):
-   fondo negro, lima y verde neón, Bebas Neue en los títulos e Inter en el texto.
+   negro, lima y verde neón, con un tema oscuro y otro claro, Bebas Neue en los títulos e Inter en el texto.
    ========================================================== */
 
 /* La letra de los títulos (Bebas Neue), guardada en el proyecto. Es libre (licencia SIL OFL) */
@@ -27,24 +27,11 @@
 }
 
 :root {
-  /* Fondos, del más oscuro al más claro */
-  --eagles-bg: #000000;
-  --eagles-surface: #0f1010;
-  --eagles-surface-alt: #1b1d1d;
-  --eagles-surface-hover: #242727;
-
-  /* Los colores del club */
+  /* Los colores del club, iguales en los dos temas. El lima se usa de fondo, con texto negro */
   --eagles-lime: #cddc39;
   --eagles-lime-light: #d4ff84;
-  --eagles-neon: #6af778;
-  --eagles-red: #ff7b7b;
-  --eagles-gradient: linear-gradient(40deg, var(--eagles-lime), var(--eagles-lime-light));
-
-  /* Colores del texto */
-  --eagles-text: #ffffff;
-  --eagles-text-soft: rgba(255, 255, 255, 0.7);
-  --eagles-text-muted: rgba(255, 255, 255, 0.5);
   --eagles-on-lime: #000000;
+  --eagles-gradient: linear-gradient(40deg, var(--eagles-lime), var(--eagles-lime-light));
 
   --eagles-radius: 0.75rem;
   --eagles-font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
@@ -56,19 +43,63 @@
   --eagles-touch: 44px;
 }
 
-/* Bootstrap usa nuestros colores en su modo oscuro */
+/* TEMA OSCURO: el de la web del club */
 [data-bs-theme='dark'] {
+  --eagles-bg: #000000;
+  --eagles-surface: #0f1010;
+  --eagles-surface-alt: #1b1d1d;
+  --eagles-surface-hover: #242727;
+  --eagles-hero: #050605;
+  --eagles-line: rgba(255, 255, 255, 0.1);
+
+  --eagles-text: #ffffff;
+  --eagles-text-soft: rgba(255, 255, 255, 0.7);
+  --eagles-text-muted: rgba(255, 255, 255, 0.5);
+
+  /* El color de los títulos, los enlaces y los bordes marcados */
+  --eagles-accent: #cddc39;
+  --eagles-accent-hover: #d4ff84;
+  --eagles-accent-neon: #6af778;
+  --eagles-red: #ff7b7b;
+
+  --bs-border-color: #2c3030;
+  --bs-primary-rgb: 205, 220, 57;
+  --bs-link-color-rgb: 205, 220, 57;
+}
+
+/* TEMA CLARO: el lima no se lee sobre blanco, así que los textos van en un lima muy oscuro */
+[data-bs-theme='light'] {
+  --eagles-bg: #f4f5ee;
+  --eagles-surface: #ffffff;
+  --eagles-surface-alt: #ebeddf;
+  --eagles-surface-hover: #dfe2cd;
+  --eagles-hero: #ffffff;
+  --eagles-line: rgba(0, 0, 0, 0.14);
+
+  --eagles-text: #000000;
+  --eagles-text-soft: rgba(0, 0, 0, 0.72);
+  --eagles-text-muted: rgba(0, 0, 0, 0.62);
+
+  --eagles-accent: #566000;
+  --eagles-accent-hover: #3b4200;
+  --eagles-accent-neon: #1b6b28;
+  --eagles-red: #b3261e;
+
+  --bs-border-color: #c9ccb8;
+  --bs-primary-rgb: 86, 96, 0;
+  --bs-link-color-rgb: 86, 96, 0;
+}
+
+/* Bootstrap usa nuestros colores en los dos temas */
+[data-bs-theme] {
   --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --bs-body-bg: var(--eagles-bg);
   --bs-body-color: var(--eagles-text);
   --bs-secondary-color: var(--eagles-text-muted);
   --bs-tertiary-bg: var(--eagles-surface-alt);
-  --bs-border-color: #2c3030;
-  --bs-primary: var(--eagles-lime);
-  --bs-primary-rgb: 205, 220, 57;
-  --bs-link-color: var(--eagles-lime);
-  --bs-link-color-rgb: 205, 220, 57;
-  --bs-link-hover-color: var(--eagles-lime-light);
+  --bs-primary: var(--eagles-accent);
+  --bs-link-color: var(--eagles-accent);
+  --bs-link-hover-color: var(--eagles-accent-hover);
   --bs-border-radius: var(--eagles-radius);
 }
 
@@ -85,7 +116,7 @@ body {
   --bs-card-bg: var(--eagles-surface);
   --bs-card-color: var(--eagles-text);
   --bs-card-cap-bg: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--eagles-line);
   border-radius: var(--eagles-radius);
 }
 
@@ -97,7 +128,7 @@ body {
   font-weight: 400;
   letter-spacing: 0.04em;
   line-height: 1;
-  color: var(--eagles-lime);
+  color: var(--eagles-accent);
 
   /* La raya lima inclinada delante de cada título */
   &::before {
@@ -143,7 +174,7 @@ body {
 .form-control:focus,
 .form-select:focus {
   background-color: var(--eagles-surface-alt);
-  border-color: var(--eagles-lime);
+  border-color: var(--eagles-accent);
   box-shadow: 0 0 0 0.2rem rgba(205, 220, 57, 0.25);
   color: var(--eagles-text);
 }
@@ -154,12 +185,12 @@ body {
 
   &:checked[type='checkbox'] {
     --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
-    border-color: var(--eagles-lime);
+    border-color: var(--eagles-accent);
     background-color: var(--eagles-lime);
   }
 
   &:focus {
-    border-color: var(--eagles-lime);
+    border-color: var(--eagles-accent);
     box-shadow: 0 0 0 0.2rem rgba(205, 220, 57, 0.35);
   }
 }
@@ -172,15 +203,15 @@ body {
   --bs-btn-hover-bg: var(--eagles-lime-light);
   --bs-btn-hover-border-color: var(--eagles-lime-light);
   --bs-btn-hover-color: var(--eagles-on-lime);
-  --bs-btn-active-bg: var(--eagles-neon);
-  --bs-btn-active-border-color: var(--eagles-neon);
+  --bs-btn-active-bg: var(--eagles-lime-light);
+  --bs-btn-active-border-color: var(--eagles-lime-light);
   --bs-btn-active-color: var(--eagles-on-lime);
   --bs-btn-focus-shadow-rgb: 205, 220, 57;
 }
 
 .btn-outline-eagles {
-  --bs-btn-color: var(--eagles-lime);
-  --bs-btn-border-color: var(--eagles-lime);
+  --bs-btn-color: var(--eagles-accent);
+  --bs-btn-border-color: var(--eagles-accent);
   --bs-btn-hover-bg: var(--eagles-lime);
   --bs-btn-hover-border-color: var(--eagles-lime);
   --bs-btn-hover-color: var(--eagles-on-lime);

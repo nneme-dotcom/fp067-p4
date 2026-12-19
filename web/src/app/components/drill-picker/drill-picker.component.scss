@@ -19,7 +19,7 @@
   font-family: var(--eagles-font-display);
   font-size: 1.4rem;
   line-height: 1;
-  color: var(--eagles-lime);
+  color: var(--eagles-accent);
 }
 
 .name {
@@ -36,11 +36,11 @@
   background: transparent;
   color: var(--eagles-text-soft);
 
-  &:hover:not(:disabled) { color: var(--eagles-lime); }
+  &:hover:not(:disabled) { color: var(--eagles-accent); }
   &:disabled { opacity: 0.25; }
 
   &:focus-visible {
-    outline: 2px solid var(--eagles-lime);
+    outline: 2px solid var(--eagles-accent);
     outline-offset: -2px;
   }
 }
@@ -52,7 +52,7 @@
   border-radius: var(--eagles-radius);
   background: var(--eagles-surface-alt);
 
-  &:focus-visible { outline: 2px solid var(--eagles-lime); }
+  &:focus-visible { outline: 2px solid var(--eagles-accent); }
 }
 
 .group-title {
@@ -62,7 +62,7 @@
   font-size: 1.05rem;
   font-weight: 400;
   letter-spacing: 0.06em;
-  color: var(--eagles-lime);
+  color: var(--eagles-accent);
 }
 
 .option {

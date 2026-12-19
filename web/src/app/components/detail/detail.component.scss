@@ -15,7 +15,7 @@
   background:
     radial-gradient(ellipse at 100% 0%, rgba(106, 247, 120, 0.22), transparent 60%),
     radial-gradient(ellipse at 0% 100%, rgba(205, 220, 57, 0.12), transparent 55%),
-    #050605;
+    var(--eagles-hero);
   color: var(--eagles-text);
 }
 
@@ -28,7 +28,7 @@
   font-size: 1.2rem;
   line-height: 1;
   letter-spacing: 0.05em;
-  color: var(--eagles-neon);
+  color: var(--eagles-accent-neon);
 }
 
 .detail-name {

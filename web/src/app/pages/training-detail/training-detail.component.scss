@@ -15,10 +15,10 @@
   background:
     radial-gradient(ellipse at 100% 0%, rgba(106, 247, 120, 0.22), transparent 60%),
     radial-gradient(ellipse at 0% 100%, rgba(205, 220, 57, 0.12), transparent 55%),
-    #050605;
+    var(--eagles-hero);
 
   .bi-calendar-event,
-  .bi-geo-alt { color: var(--eagles-neon); }
+  .bi-geo-alt { color: var(--eagles-accent-neon); }
 }
 
 .hero-text {
@@ -54,7 +54,7 @@
   padding: 1rem;
   border-top: 3px solid var(--group-color);
 
-  &.going { --group-color: var(--eagles-neon); }
+  &.going { --group-color: var(--eagles-accent-neon); }
   &.not-going { --group-color: var(--eagles-red); }
 
   li {
@@ -90,7 +90,7 @@
   font-family: var(--eagles-font-display);
   font-size: 1.25rem;
   line-height: 1;
-  color: var(--eagles-lime);
+  color: var(--eagles-accent);
 }
 
 .nobody { color: var(--eagles-text-muted); }
@@ -110,7 +110,7 @@
 a.drill:hover { background: var(--eagles-surface-hover); }
 
 a.drill:focus-visible {
-  outline: 2px solid var(--eagles-lime);
+  outline: 2px solid var(--eagles-accent);
   outline-offset: 2px;
 }
 

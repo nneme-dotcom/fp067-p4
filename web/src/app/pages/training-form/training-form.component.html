@@ -4,7 +4,7 @@
   <p role="status">Loading training…</p>
 } @else if (id() && !training()) {
   <p class="alert alert-danger" role="alert">
-    {{ trainingsFailed() ? 'The training could not be loaded. Check the Firebase emulator.' : 'This training does not exist.' }}
+    {{ trainingsFailed() ? 'The training could not be loaded. Check your connection and reload the page.' : 'This training does not exist.' }}
   </p>
 } @else {
   <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
@@ -77,7 +77,7 @@
         <section class="card p-3" aria-labelledby="players-title">
           <h3 id="players-title" class="part-title">Called players <span class="part-count">{{ calledIds().length }}</span></h3>
           @if (playersFailed()) {
-            <p class="alert alert-danger mb-0" role="alert">The players could not be loaded. Check the Firebase emulator.</p>
+            <p class="alert alert-danger mb-0" role="alert">The players could not be loaded. Check your connection and reload the page.</p>
           } @else if (players(); as list) {
             @if (list.length) {
               <app-player-picker [players]="list" [(calledIds)]="calledIds" />

@@ -1,0 +1,37 @@
+@let d = drill();
+
+<!-- Arriba: el nombre, los datos básicos y el botón de cerrar -->
+<article class="card shadow-sm detail-hero" aria-labelledby="detail-title">
+  <div class="detail-heading">
+    <span class="detail-meta">{{ d.players }} players · {{ d.space }}</span>
+    <h2 id="detail-title" class="detail-name mb-0"><span class="slanted">{{ d.name }}</span></h2>
+  </div>
+
+  <div class="detail-actions">
+    <button type="button" class="btn btn-touch detail-close" aria-label="Close drill" (click)="closed.emit()">
+      <i class="bi bi-x-lg" aria-hidden="true"></i>
+    </button>
+  </div>
+</article>
+
+@if (d.animationUrl) {
+  <app-animation [src]="d.animationUrl" [label]="'3D animation of ' + d.name" />
+}
+
+<!-- Solo se enseña lo que tiene el drill. La imagen es un fotograma del vídeo: si hay vídeo, sobra -->
+@if (d.image && !d.videoUrl && brokenImage() !== d.image) {
+  <img
+    class="detail-image"
+    [src]="d.image"
+    [alt]="'Diagram of ' + d.name"
+    loading="lazy"
+    (error)="brokenImage.set(d.image!)"
+  />
+}
+
+@if (d.videoUrl) {
+  <app-media [src]="d.videoUrl" [label]="'Video of ' + d.name" />
+}
+
+<!-- La ficha, con todos los datos en una tarjeta -->
+<app-sheet [drill]="d" />

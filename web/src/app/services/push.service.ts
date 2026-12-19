@@ -1,0 +1,129 @@
+import { EnvironmentInjector, Injectable, inject, runInInjectionContext, signal } from '@angular/core';
+import { Firestore, doc, serverTimestamp, setDoc } from '@angular/fire/firestore';
+import { Messaging, getToken, isSupported, onMessage } from '@angular/fire/messaging';
+import { Router } from '@angular/router';
+import { USES_EMULATOR } from '../emulator';
+import pushConfig from '../push.config.json';
+import { NoticeService } from './notice.service';
+
+/** Cómo están los avisos en este navegador. */
+export type PushStatus = 'checking' | 'off' | 'working' | 'on' | 'blocked' | 'unsupported' | 'missingKey' | 'noEmulator' | 'failed';
+
+/** Qué se le dice al entrenador cuando no se pueden activar. */
+const PROBLEMS: Partial<Record<PushStatus, string>> = {
+  blocked: 'Notifications are blocked. Allow them for this site in the browser settings and reload the page.',
+  unsupported: 'This browser does not support push notifications.',
+  missingKey:
+    'Notifications are not set up yet: add the public VAPID key from the Firebase console to src/app/push.config.json.',
+  noEmulator: 'Notifications need the local Firebase emulator: run "npm run demo" and reload this page.',
+  failed: 'Notifications could not be turned on. Check your connection and that the emulator is running.',
+};
+
+/** Todo lo de los avisos push: el permiso, el token y los mensajes que llegan. */
+@Injectable({ providedIn: 'root' })
+export class PushService {
+  private readonly firestore = inject(Firestore);
+  private readonly injector = inject(EnvironmentInjector);
+  private readonly router = inject(Router);
+  private readonly notices = inject(NoticeService);
+  private readonly usesEmulator = inject(USES_EMULATOR);
+
+  readonly status = signal<PushStatus>('checking');
+
+  /** Se llama una vez, al abrir la app. No pide ningún permiso. */
+  async start(): Promise<void> {
+    if (!(await this.run(() => isSupported()))) {
+      this.status.set('unsupported');
+      return;
+    }
+
+    this.listen();
+
+    if (pushConfig.vapidKey.startsWith('YOUR_')) {
+      this.status.set('missingKey');
+    } else if (!this.usesEmulator) {
+      // El dispositivo se guarda en el emulador, nunca en el Firestore real
+      this.status.set('noEmulator');
+    } else if (Notification.permission === 'denied') {
+      this.status.set('blocked');
+    } else if (Notification.permission === 'granted') {
+      // Ya se dio permiso otro día: se guarda el token otra vez, por si ha cambiado
+      await this.connect();
+    } else {
+      this.status.set('off');
+    }
+  }
+
+  /** El botón de la cabecera: pide permiso y registra este navegador. */
+  async enable(): Promise<void> {
+    const status = this.status();
+
+    if (status === 'off' || status === 'failed') {
+      this.status.set('working');
+      const permission = await Notification.requestPermission();
+
+      if (permission === 'granted') {
+        await this.connect();
+      } else {
+        // "default" es que ha cerrado la pregunta sin contestar: puede volver a intentarlo
+        this.status.set(permission === 'denied' ? 'blocked' : 'off');
+      }
+    }
+
+    const problem = PROBLEMS[this.status()];
+    if (problem) this.notices.show({ kind: 'danger', text: problem });
+  }
+
+  /** Pide el token a Firebase Cloud Messaging y lo guarda en `devices`. */
+  private async connect(): Promise<void> {
+    this.status.set('working');
+    try {
+      await navigator.serviceWorker.register('/firebase-messaging-sw.js');
+      // La primera vez tarda un momento en activarse, y sin él activo no hay token
+      const serviceWorkerRegistration = await navigator.serviceWorker.ready;
+      const token = await this.run(() =>
+        getToken(this.injector.get(Messaging), { vapidKey: pushConfig.vapidKey, serviceWorkerRegistration }),
+      );
+
+      // El id del documento es el token: si se repite, no se crea otro dispositivo
+      await this.run(() =>
+        setDoc(doc(this.firestore, 'devices', token), {
+          platform: 'web',
+          role: 'coach',
+          playerId: null,
+          updatedAt: serverTimestamp(),
+        }),
+      );
+      this.status.set('on');
+    } catch (err) {
+      console.error('Could not turn on the notifications:', err);
+      this.status.set('failed');
+    }
+  }
+
+  private listen(): void {
+    // Con la app a la vista, el navegador no enseña el aviso: lo enseñamos nosotros
+    this.run(() =>
+      onMessage(this.injector.get(Messaging), (message) =>
+        this.notices.show({
+          kind: 'push',
+          title: message.notification?.title,
+          text: message.notification?.body ?? '',
+          trainingId: message.data?.['trainingId'],
+        }),
+      ),
+    );
+
+    // Al tocar un aviso del sistema, el service worker nos dice qué entrenamiento abrir
+    navigator.serviceWorker.addEventListener('message', (event) => {
+      if (event.data?.type === 'open-training') {
+        this.router.navigate(['/trainings', event.data.trainingId]);
+      }
+    });
+  }
+
+  /** AngularFire pide llamar a Firebase dentro del contexto de inyección de Angular. */
+  private run<T>(call: () => T): T {
+    return runInInjectionContext(this.injector, call);
+  }
+}

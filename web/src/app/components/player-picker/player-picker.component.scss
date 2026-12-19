@@ -1,0 +1,32 @@
+.players {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.5rem;
+}
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: var(--eagles-touch);
+  padding: 0.25rem 0.9rem;
+  border: 1px solid transparent;
+  border-radius: var(--eagles-radius);
+  background: var(--eagles-surface-alt);
+  cursor: pointer;
+
+  &:hover { background: var(--eagles-surface-hover); }
+  &.called { border-color: var(--eagles-lime); }
+  .form-check-input { margin: 0; }
+}
+
+.number {
+  min-width: 1.8rem;
+  font-family: var(--eagles-font-display);
+  font-size: 1.4rem;
+  line-height: 1;
+  text-align: center;
+  color: var(--eagles-lime);
+}
+
+.name { min-width: 0; overflow-wrap: anywhere; }

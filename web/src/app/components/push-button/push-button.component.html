@@ -1,0 +1,22 @@
+@if (isOn()) {
+  <span class="d-inline-flex align-items-center btn-touch text-primary">
+    <i class="bi bi-bell-fill me-2" aria-hidden="true"></i>Notifications on
+  </span>
+} @else {
+  <!-- En el móvil solo se ve "Notifications"; el lector de pantalla lee siempre el texto entero -->
+  <button
+    type="button"
+    class="btn btn-outline-eagles btn-touch"
+    aria-label="Turn on notifications"
+    [disabled]="disabled()"
+    (click)="enable()"
+  >
+    <i class="bi bi-bell me-2" aria-hidden="true"></i>
+    @if (working()) {
+      Turning on…
+    } @else {
+      <span class="d-none d-sm-inline">Turn on notifications</span>
+      <span class="d-sm-none">Notifications</span>
+    }
+  </button>
+}

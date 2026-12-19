@@ -1,0 +1,84 @@
+.chosen {
+  display: grid;
+  gap: 0.4rem;
+  margin-bottom: 1rem;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 0.25rem 0.25rem 0.25rem 0.75rem;
+    border: 1px solid rgba(205, 220, 57, 0.4);
+    border-radius: var(--eagles-radius);
+    background: var(--eagles-surface-alt);
+  }
+}
+
+.position {
+  min-width: 1.6rem;
+  font-family: var(--eagles-font-display);
+  font-size: 1.4rem;
+  line-height: 1;
+  color: var(--eagles-lime);
+}
+
+.name {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.icon-button {
+  width: 2.5rem;
+  height: var(--eagles-touch);
+  border: 0;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: var(--eagles-text-soft);
+
+  &:hover:not(:disabled) { color: var(--eagles-lime); }
+  &:disabled { opacity: 0.25; }
+
+  &:focus-visible {
+    outline: 2px solid var(--eagles-lime);
+    outline-offset: -2px;
+  }
+}
+
+/* La biblioteca tiene su propio desplazamiento, para no alargar el formulario */
+.library {
+  max-height: 20rem;
+  overflow-y: auto;
+  border-radius: var(--eagles-radius);
+  background: var(--eagles-surface-alt);
+
+  &:focus-visible { outline: 2px solid var(--eagles-lime); }
+}
+
+.group-title {
+  margin: 0;
+  padding: 0.75rem 0.9rem 0.25rem;
+  font-family: var(--eagles-font-display);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--eagles-lime);
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: var(--eagles-touch);
+  padding: 0.25rem 0.9rem;
+  cursor: pointer;
+
+  &:hover { background: var(--eagles-surface-hover); }
+  .form-check-input { margin: 0; }
+}
+
+.meta {
+  font-size: 0.8rem;
+  white-space: nowrap;
+  color: var(--eagles-text-soft);
+}

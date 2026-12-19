@@ -1,0 +1,83 @@
+<a class="back" routerLink="/trainings"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>All trainings</a>
+
+@if (trainings() === null) {
+  <p role="status">Loading training…</p>
+} @else if (failed()) {
+  <p class="alert alert-danger" role="alert">The training could not be loaded. Check the Firebase emulator.</p>
+} @else if (training(); as t) {
+  <header class="card hero mb-4">
+    <div class="hero-text">
+      <h2 class="title"><span class="slanted">{{ t.title }}</span></h2>
+      <p class="mb-1">
+        <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>{{ t.date.toDate() | date: 'EEEE, MMMM d, y · h:mm a' }}
+      </p>
+      <p class="mb-0"><i class="bi bi-geo-alt me-2" aria-hidden="true"></i>{{ t.place }}</p>
+      @if (t.notes) {
+        <p class="notes">{{ t.notes }}</p>
+      }
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a class="btn btn-outline-eagles btn-touch" [routerLink]="['/trainings', t.id, 'court']">
+        <i class="bi bi-grid me-2" aria-hidden="true"></i>Court view
+      </a>
+      <a class="btn btn-eagles btn-touch" [routerLink]="['/trainings', t.id, 'edit']">
+        <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Edit
+      </a>
+    </div>
+  </header>
+
+  <div class="row g-4">
+    <!-- Quién va: cambia solo, sin recargar la página -->
+    <section class="col-lg-7" aria-labelledby="responses-title">
+      <h3 id="responses-title" class="section-title mb-3">Responses</h3>
+
+      @if (responsesFailed()) {
+        <p class="alert alert-danger" role="alert">The responses could not be loaded. Check the Firebase emulator.</p>
+      } @else if (groups(); as list) {
+        <div class="groups" aria-live="polite">
+          @for (group of list; track group.kind) {
+            <div class="card group" [class]="group.kind">
+              <h4 class="group-title">
+                <i class="bi" [class]="group.icon" aria-hidden="true"></i>
+                <span>{{ group.name }}</span>
+                <span class="group-count">{{ group.players.length }}</span>
+              </h4>
+              <ul class="list-unstyled mb-0">
+                @for (item of group.players; track item.id) {
+                  <li>
+                    <span class="number">{{ item.player?.number }}</span>{{ item.player?.name ?? 'Unknown player' }}
+                  </li>
+                } @empty {
+                  <li class="nobody">Nobody</li>
+                }
+              </ul>
+            </div>
+          }
+        </div>
+      } @else {
+        <p role="status">Loading responses…</p>
+      }
+    </section>
+
+    <section class="col-lg-5" aria-labelledby="training-drills-title">
+      <h3 id="training-drills-title" class="section-title mb-3">Drills</h3>
+      <ol class="list-unstyled d-grid gap-2">
+        @for (item of drills(); track item.id; let i = $index) {
+          <li>
+            @if (item.drill; as drill) {
+              <a class="drill" routerLink="/drills" [queryParams]="{ drill: drill.id }">
+                <span class="number">{{ i + 1 }}</span>
+                <span class="flex-fill">{{ drill.name }}</span>
+                <i class="bi bi-chevron-right" aria-hidden="true"></i>
+              </a>
+            } @else {
+              <span class="drill"><span class="number">{{ i + 1 }}</span>Drill no longer available</span>
+            }
+          </li>
+        }
+      </ol>
+    </section>
+  </div>
+} @else {
+  <p class="alert alert-warning" role="alert">This training does not exist.</p>
+}

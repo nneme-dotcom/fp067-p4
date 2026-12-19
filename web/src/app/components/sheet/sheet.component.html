@@ -1,0 +1,78 @@
+@let d = drill();
+
+<section class="sheet" aria-label="Drill sheet">
+  <h3 class="sheet-title">Drill sheet</h3>
+
+  <div class="sheet-block">
+    <h4>Objective</h4>
+    <p>{{ d.objective }}</p>
+  </div>
+
+  <div class="sheet-block">
+    <h4>Description</h4>
+    <p class="text">{{ d.description }}</p>
+  </div>
+
+  <div class="sheet-block">
+    <h4>Set-up</h4>
+    <dl class="setup">
+      <dt>Players</dt>
+      <dd>{{ d.players }}</dd>
+      <dt>Space</dt>
+      <dd>{{ d.space }}</dd>
+      @if (d.group) {
+        <dt>Group</dt>
+        <dd>{{ d.group }}</dd>
+      }
+      @if (d.focus) {
+        <dt>Focus</dt>
+        <dd>{{ d.focus }}</dd>
+      }
+      @if (d.equipment) {
+        <dt>Equipment</dt>
+        <dd class="text">{{ d.equipment }}</dd>
+      }
+      @if (d.fixedRoles) {
+        <dt>Fixed roles</dt>
+        <dd class="text">{{ d.fixedRoles }}</dd>
+      }
+      @if (d.rotating) {
+        <dt>Rotating players</dt>
+        <dd class="text">{{ d.rotating }}</dd>
+      }
+      @if (d.rotation) {
+        <dt>Rotation</dt>
+        <dd class="text">{{ d.rotation }}</dd>
+      }
+    </dl>
+  </div>
+
+  @if (steps().length) {
+    <div class="sheet-block">
+      <h4>Sequence</h4>
+      <ol class="steps">
+        @for (step of steps(); track $index) {
+          <li>{{ step }}</li>
+        }
+      </ol>
+    </div>
+  }
+
+  @if (cues().length) {
+    <div class="sheet-block">
+      <h4>Key points</h4>
+      <ul class="steps">
+        @for (cue of cues(); track $index) {
+          <li>{{ cue }}</li>
+        }
+      </ul>
+    </div>
+  }
+
+  @if (d.progressions) {
+    <div class="sheet-block">
+      <h4>Progressions and variants</h4>
+      <p class="text">{{ d.progressions }}</p>
+    </div>
+  }
+</section>

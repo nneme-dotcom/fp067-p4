@@ -1,0 +1,53 @@
+<!-- Los elegidos, en el orden del entrenamiento -->
+@if (chosen().length) {
+  <ol class="chosen list-unstyled" aria-label="Chosen drills, in order">
+    @for (item of chosen(); track item.id; let i = $index, first = $first, last = $last) {
+      <li>
+        <span class="position" aria-hidden="true">{{ i + 1 }}</span>
+        <span class="name">{{ item.name }}</span>
+        <button type="button" class="icon-button" [disabled]="first" [attr.aria-label]="'Move up ' + item.name" (click)="move(i, -1)">
+          <i class="bi bi-arrow-up" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-button" [disabled]="last" [attr.aria-label]="'Move down ' + item.name" (click)="move(i, 1)">
+          <i class="bi bi-arrow-down" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="icon-button" [attr.aria-label]="'Remove ' + item.name" (click)="toggle(item.id)">
+          <i class="bi bi-x-lg" aria-hidden="true"></i>
+        </button>
+      </li>
+    }
+  </ol>
+}
+
+<!-- La biblioteca, para marcar más. Enter en el buscador no envía el formulario -->
+<label for="drill-search" class="visually-hidden">Search drills</label>
+<input
+  id="drill-search"
+  type="search"
+  class="form-control mb-2"
+  placeholder="Search drills"
+  autocomplete="off"
+  [(ngModel)]="search"
+  [ngModelOptions]="{ standalone: true }"
+  (keydown.enter)="$event.preventDefault()"
+/>
+
+<div class="library" tabindex="0" role="group" aria-label="Drill library">
+  @for (block of drills() | drillFilter: search() | drillGroups; track block.name) {
+    <h4 class="group-title">{{ block.name }}</h4>
+    @for (drill of block.drills; track drill.id) {
+      <label class="option">
+        <input
+          type="checkbox"
+          class="form-check-input"
+          [checked]="chosenIds().includes(drill.id)"
+          (change)="toggle(drill.id)"
+        />
+        <span class="name">{{ drill.name }}</span>
+        <span class="meta">{{ drill.players }} players</span>
+      </label>
+    }
+  } @empty {
+    <p class="mb-0 p-3 text-center">No drills found.</p>
+  }
+</div>

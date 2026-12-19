@@ -1,0 +1,132 @@
+import { formatDate } from '@angular/common';
+import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
+import { Router, RouterLink } from '@angular/router';
+import { DrillPickerComponent } from '../../components/drill-picker/drill-picker.component';
+import { PlayerPickerComponent } from '../../components/player-picker/player-picker.component';
+import { TrainingData } from '../../models/training';
+import { DrillsService } from '../../services/drills.service';
+import { NoticeService } from '../../services/notice.service';
+import { PlayersService } from '../../services/players.service';
+import { SelectionService } from '../../services/selection.service';
+import { TrainingsService } from '../../services/trainings.service';
+
+/** Un campo obligatorio. Si solo tiene espacios, cuenta como vacío. */
+const required: ValidatorFn = (control) => (String(control.value).trim() ? null : { required: true });
+
+const text = (...validators: ValidatorFn[]) => new FormControl('', { nonNullable: true, validators });
+
+/** El mismo formulario sirve para crear y para editar un entrenamiento. */
+@Component({
+  selector: 'app-training-form',
+  imports: [ReactiveFormsModule, RouterLink, DrillPickerComponent, PlayerPickerComponent],
+  templateUrl: './training-form.component.html',
+  styleUrl: './training-form.component.scss',
+})
+export class TrainingFormComponent {
+  /** El id del entrenamiento que se edita. Si no hay, es uno nuevo. */
+  readonly id = input<string>();
+
+  private readonly router = inject(Router);
+  private readonly service = inject(TrainingsService);
+  private readonly selection = inject(SelectionService);
+  private readonly notices = inject(NoticeService);
+
+  protected readonly trainingsFailed = this.service.failed;
+  protected readonly drills = inject(DrillsService).drills;
+  protected readonly players = inject(PlayersService).players;
+  protected readonly playersFailed = inject(PlayersService).failed;
+
+  protected readonly form = new FormGroup({
+    title: text(required, Validators.maxLength(80)),
+    date: text(required),
+    place: text(required, Validators.maxLength(80)),
+    notes: text(Validators.maxLength(500)),
+  });
+
+  /** Los drills y las convocadas no son campos de texto: cada lista va en su signal. */
+  protected readonly drillIds = signal<string[]>([]);
+  protected readonly calledIds = signal<string[]>([]);
+
+  protected readonly saving = signal(false);
+  /** Pasa a true al intentar guardar, para enseñar lo que falta. */
+  protected readonly submitted = signal(false);
+
+  /** El entrenamiento que se edita: undefined mientras carga o si no existe. */
+  protected readonly training = computed(() =>
+    this.service.trainings()?.find((training) => training.id === this.id()),
+  );
+  protected readonly loading = computed(() => !!this.id() && this.service.trainings() === null);
+
+  private filled = false;
+
+  constructor() {
+    // Se rellena una sola vez: si Firestore manda cambios, no se borra lo que se está escribiendo
+    effect(() => {
+      const training = this.training();
+      if (this.filled) return;
+
+      if (!this.id()) {
+        this.drillIds.set(this.selection.ids());
+        this.filled = true;
+      } else if (training) {
+        this.form.setValue({
+          title: training.title,
+          // El formato que pide <input type="datetime-local">
+          date: formatDate(training.date.toDate(), "yyyy-MM-dd'T'HH:mm", 'en-US'),
+          place: training.place,
+          notes: training.notes ?? '',
+        });
+        this.drillIds.set(training.drillIds);
+        this.calledIds.set(training.calledIds);
+        this.filled = true;
+      }
+    });
+  }
+
+  /** El mensaje de error de un campo, o null si está bien o aún no se ha tocado. */
+  protected error(name: 'title' | 'date' | 'place' | 'notes'): string | null {
+    const control = this.form.controls[name];
+    if (!control.touched || !control.errors) return null;
+    return control.errors['maxlength'] ? 'This text is too long.' : 'This field is required.';
+  }
+
+  protected async submit(): Promise<void> {
+    if (this.form.invalid || !this.drillIds().length || !this.calledIds().length) {
+      this.submitted.set(true);
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const value = this.form.getRawValue();
+    const data: TrainingData = {
+      title: value.title.trim(),
+      date: new Date(value.date),
+      place: value.place.trim(),
+      notes: value.notes.trim(),
+      drillIds: this.drillIds(),
+      calledIds: this.calledIds(),
+    };
+
+    this.saving.set(true);
+    try {
+      let id = this.id();
+      if (id) {
+        await this.service.update(id, data);
+      } else {
+        id = await this.service.create(data);
+        this.selection.clear();
+      }
+      this.notices.show({ kind: 'success', text: `“${data.title}” was saved.` });
+      await this.router.navigate(['/trainings', id]);
+    } catch (err) {
+      console.error('Could not save the training:', err);
+      this.notices.show({
+        kind: 'danger',
+        text: 'The training could not be saved. Check that the Firebase emulator is running.',
+      });
+    } finally {
+      this.saving.set(false);
+    }
+  }
+}

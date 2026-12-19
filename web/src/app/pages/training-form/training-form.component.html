@@ -1,0 +1,123 @@
+<h2 class="section-title mb-4">{{ id() ? 'Edit training' : 'New training' }}</h2>
+
+@if (loading()) {
+  <p role="status">Loading training…</p>
+} @else if (id() && !training()) {
+  <p class="alert alert-danger" role="alert">
+    {{ trainingsFailed() ? 'The training could not be loaded. Check the Firebase emulator.' : 'This training does not exist.' }}
+  </p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="row g-4">
+      <div class="col-lg-6 d-grid gap-4 align-content-start">
+        <section class="card p-3" aria-labelledby="details-title">
+          <h3 id="details-title" class="part-title">Details</h3>
+
+          <div class="mb-3">
+            <label for="title" class="form-label">Title</label>
+            <input
+              id="title"
+              type="text"
+              class="form-control"
+              formControlName="title"
+              autocomplete="off"
+              required
+              [class.is-invalid]="error('title')"
+              [attr.aria-invalid]="error('title') ? true : null"
+              aria-describedby="title-error"
+            />
+            <div id="title-error" class="field-error">{{ error('title') }}</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="date" class="form-label">Date and time</label>
+            <input
+              id="date"
+              type="datetime-local"
+              class="form-control"
+              formControlName="date"
+              required
+              [class.is-invalid]="error('date')"
+              [attr.aria-invalid]="error('date') ? true : null"
+              aria-describedby="date-error"
+            />
+            <div id="date-error" class="field-error">{{ error('date') }}</div>
+          </div>
+
+          <div class="mb-3">
+            <label for="place" class="form-label">Place</label>
+            <input
+              id="place"
+              type="text"
+              class="form-control"
+              formControlName="place"
+              required
+              [class.is-invalid]="error('place')"
+              [attr.aria-invalid]="error('place') ? true : null"
+              aria-describedby="place-error"
+            />
+            <div id="place-error" class="field-error">{{ error('place') }}</div>
+          </div>
+
+          <div>
+            <label for="notes" class="form-label">Notes (optional)</label>
+            <textarea
+              id="notes"
+              class="form-control"
+              rows="3"
+              formControlName="notes"
+              [class.is-invalid]="error('notes')"
+              [attr.aria-invalid]="error('notes') ? true : null"
+              aria-describedby="notes-error"
+            ></textarea>
+            <div id="notes-error" class="field-error">{{ error('notes') }}</div>
+          </div>
+        </section>
+
+        <section class="card p-3" aria-labelledby="players-title">
+          <h3 id="players-title" class="part-title">Called players <span class="part-count">{{ calledIds().length }}</span></h3>
+          @if (playersFailed()) {
+            <p class="alert alert-danger mb-0" role="alert">The players could not be loaded. Check the Firebase emulator.</p>
+          } @else if (players(); as list) {
+            @if (list.length) {
+              <app-player-picker [players]="list" [(calledIds)]="calledIds" />
+            } @else {
+              <p class="mb-0">There are no players in the database yet.</p>
+            }
+          } @else {
+            <p class="mb-0" role="status">Loading players…</p>
+          }
+          @if (submitted() && !calledIds().length) {
+            <div class="field-error">Call at least one player.</div>
+          }
+        </section>
+      </div>
+
+      <section class="col-lg-6" aria-labelledby="drills-title">
+        <div class="card p-3">
+          <h3 id="drills-title" class="part-title">Drills <span class="part-count">{{ drillIds().length }}</span></h3>
+          @if (drills(); as list) {
+            <app-drill-picker [drills]="list" [(chosenIds)]="drillIds" />
+          } @else {
+            <p class="mb-0" role="status">Loading drills…</p>
+          }
+          @if (submitted() && !drillIds().length) {
+            <div class="field-error">Choose at least one drill.</div>
+          }
+        </div>
+      </section>
+    </div>
+
+    <div class="mt-4">
+      @if (submitted() && (form.invalid || !drillIds().length || !calledIds().length)) {
+        <p class="alert alert-danger" role="alert">Some fields need your attention before saving.</p>
+      }
+      <div class="d-flex flex-wrap gap-2">
+        <button type="submit" class="btn btn-eagles btn-touch" [disabled]="saving()">
+          <i class="bi bi-check-lg me-1" aria-hidden="true"></i>{{ saving() ? 'Saving…' : 'Save training' }}
+        </button>
+        <a class="btn btn-outline-secondary btn-touch" [routerLink]="id() ? ['/trainings', id()] : '/trainings'">Cancel</a>
+      </div>
+    </div>
+  </form>
+}

@@ -1,0 +1,38 @@
+<app-header />
+
+<!-- Los mensajes: "guardado", un error o un aviso push que llega con la app abierta -->
+<div class="notice-zone" aria-live="polite">
+  @if (notice(); as n) {
+    <div class="notice" [class.danger]="n.kind === 'danger'">
+      <i
+        class="bi notice-icon"
+        [class.bi-check-circle]="n.kind === 'success'"
+        [class.bi-exclamation-triangle]="n.kind === 'danger'"
+        [class.bi-bell-fill]="n.kind === 'push'"
+        aria-hidden="true"
+      ></i>
+      <div class="notice-text">
+        @if (n.title) {
+          <strong class="d-block">{{ n.title }}</strong>
+        }
+        {{ n.text }}
+        @if (n.trainingId) {
+          <a class="btn btn-eagles btn-sm d-table mt-2" [routerLink]="['/trainings', n.trainingId]" (click)="dismiss()">
+            Open training
+          </a>
+        }
+      </div>
+      <button type="button" class="btn-close" aria-label="Dismiss" (click)="dismiss()"></button>
+    </div>
+  }
+</div>
+
+<main class="container py-4">
+  @if (!configured) {
+    <p class="alert alert-warning" role="alert">
+      Firebase is not set up yet. Add your project settings to <code>src/app/firebase.config.json</code>.
+    </p>
+  }
+
+  <router-outlet />
+</main>

@@ -1,0 +1,45 @@
+<div class="d-flex align-items-center justify-content-between gap-2 mb-4">
+  <h2 class="section-title mb-0">Trainings</h2>
+  <a class="btn btn-eagles btn-touch" routerLink="/trainings/new">
+    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New training
+  </a>
+</div>
+
+@if (trainings() === null) {
+  <p class="empty" role="status">Loading trainings…</p>
+} @else if (failed()) {
+  <p class="alert alert-danger" role="alert">
+    The trainings could not be loaded. Check the Firebase emulator.
+  </p>
+} @else {
+  @for (block of blocks(); track block.name) {
+    <section class="mb-4" [attr.aria-label]="block.name">
+      <h3 class="block-title">{{ block.name }}</h3>
+
+      <ul class="list-unstyled d-grid gap-2 mb-0">
+        @for (training of block.trainings; track training.id) {
+          @let date = training.date.toDate();
+          <li>
+            <a class="training" [routerLink]="['/trainings', training.id]">
+              <span class="day" aria-hidden="true">
+                <span class="day-number">{{ date | date: 'd' }}</span>
+                <span class="day-month">{{ date | date: 'MMM' }}</span>
+              </span>
+              <span class="info">
+                <span class="name">{{ training.title }}</span>
+                <span class="meta">{{ date | date: 'EEE, MMM d · h:mm a' }} · {{ training.place }}</span>
+                <span class="meta">
+                  {{ training.drillIds.length }} {{ training.drillIds.length === 1 ? 'drill' : 'drills' }} ·
+                  {{ training.calledIds.length }} called
+                </span>
+              </span>
+              <i class="bi bi-chevron-right" aria-hidden="true"></i>
+            </a>
+          </li>
+        }
+      </ul>
+    </section>
+  } @empty {
+    <p class="empty">There are no trainings yet. Create the first one with “New training”.</p>
+  }
+}

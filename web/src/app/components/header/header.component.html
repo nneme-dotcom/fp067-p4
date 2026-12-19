@@ -1,0 +1,24 @@
+<header class="eagles-header">
+  <div class="container d-flex flex-wrap align-items-center gap-3 pt-4 pb-2">
+    <div class="me-auto">
+      <!-- El logo del club hace de título; el nombre escrito es para los lectores de pantalla -->
+      <h1 class="mb-0">
+        <img class="text-logo" src="assets/club/text-logo-white.webp" [alt]="teamName" width="350" height="63" />
+      </h1>
+    </div>
+
+    <!-- El lema, con el águila del club de fondo -->
+    <div class="slogan-wrap" aria-hidden="true">
+      <img class="header-eagle" src="assets/club/eagle-white.webp" alt="" width="240" height="240" />
+      <span class="slogan slanted">{{ slogan }}</span>
+    </div>
+  </div>
+
+  <div class="container d-flex align-items-center justify-content-between gap-2 pb-2">
+    <nav class="menu" aria-label="Main">
+      <a routerLink="/drills" routerLinkActive="active" ariaCurrentWhenActive="page">Drills</a>
+      <a routerLink="/trainings" routerLinkActive="active" ariaCurrentWhenActive="page">Trainings</a>
+    </nav>
+    <app-push-button />
+  </div>
+</header>

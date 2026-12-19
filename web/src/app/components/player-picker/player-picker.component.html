@@ -1,0 +1,14 @@
+<button type="button" class="btn btn-outline-eagles btn-sm btn-touch mb-3" (click)="toggleAll()">
+  {{ allCalled() ? 'Clear all' : 'Call everyone' }}
+</button>
+
+<div class="players">
+  @for (player of players(); track player.id) {
+    @let called = calledIds().includes(player.id);
+    <label class="player" [class.called]="called">
+      <input type="checkbox" class="form-check-input" [checked]="called" (change)="toggle(player.id)" />
+      <span class="number">{{ player.number }}</span>
+      <span class="name">{{ player.name }}</span>
+    </label>
+  }
+</div>

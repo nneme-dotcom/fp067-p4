@@ -1,0 +1,22 @@
+.animation {
+  border-radius: var(--eagles-radius);
+  overflow: hidden;
+  background: var(--eagles-surface-alt);
+}
+
+iframe {
+  display: block;
+  width: 100%;
+  /* Alto suficiente para la escena 3D, las variantes y los controles */
+  height: clamp(480px, 72vh, 740px);
+  border: 0;
+}
+
+/* Compacta: llena la caja en la que se pone */
+:host(.compact) {
+  display: block;
+  height: 100%;
+
+  .animation,
+  iframe { height: 100%; }
+}

@@ -1,0 +1,41 @@
+<section class="training" aria-labelledby="court-title">
+  <header class="training-bar">
+    <h2 id="court-title" class="training-name mb-0">{{ training()?.title ?? 'Court view' }}</h2>
+
+    <a class="btn btn-eagles btn-sm" [routerLink]="['/trainings', id()]">
+      <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back
+    </a>
+  </header>
+
+  <!-- Dos columnas y dos filas; con más de cuatro drills, la cuadrícula se desplaza -->
+  <div class="training-grid" [class.one-row]="drills().length <= 2" [class.single]="drills().length === 1">
+    @for (drill of drills(); track drill.id; let i = $index) {
+      <article class="training-drill" [attr.aria-labelledby]="'training-drill-' + drill.id">
+        <div class="drill-head">
+          <span class="drill-number" aria-hidden="true">{{ i + 1 }}</span>
+          <h3 [id]="'training-drill-' + drill.id" class="drill-name mb-0">{{ drill.name }}</h3>
+          <span class="drill-meta">{{ drill.players }} players · {{ drill.space }}</span>
+        </div>
+
+        <div class="drill-body">
+          @if (drill.animationUrl) {
+            <app-animation [src]="drill.animationUrl" [compact]="true" [label]="'3D animation of ' + drill.name" />
+          } @else if (drill.image) {
+            <img class="drill-image" [src]="drill.image" [alt]="'Still from the video of ' + drill.name" />
+          } @else {
+            <p class="no-animation mb-0">This drill has no animation.</p>
+          }
+
+          <div class="drill-text">
+            <h4>Objective</h4>
+            <p>{{ drill.objective }}</p>
+            <h4>Description</h4>
+            <p class="text">{{ drill.description }}</p>
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <p class="training-empty mb-0">{{ loading() ? 'Loading…' : 'There are no drills to show.' }}</p>
+    }
+  </div>
+</section>

@@ -1,0 +1,223 @@
+/* ==========================================================
+   VBE Eagles Echternach · Estilos de toda la app
+   Seguimos el estilo de la web del club (volleyball-echternach.lu):
+   fondo negro, lima y verde neón, Bebas Neue en los títulos e Inter en el texto.
+   ========================================================== */
+
+/* La letra de los títulos (Bebas Neue), guardada en el proyecto. Es libre (licencia SIL OFL) */
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/bebas-neue-latin-400-normal.woff2') format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304,
+    U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: 'Bebas Neue';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/assets/fonts/bebas-neue-latin-ext-400-normal.woff2') format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308,
+    U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113,
+    U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* Fondos, del más oscuro al más claro */
+  --eagles-bg: #000000;
+  --eagles-surface: #0f1010;
+  --eagles-surface-alt: #1b1d1d;
+  --eagles-surface-hover: #242727;
+
+  /* Los colores del club */
+  --eagles-lime: #cddc39;
+  --eagles-lime-light: #d4ff84;
+  --eagles-neon: #6af778;
+  --eagles-red: #ff7b7b;
+  --eagles-gradient: linear-gradient(40deg, var(--eagles-lime), var(--eagles-lime-light));
+
+  /* Colores del texto */
+  --eagles-text: #ffffff;
+  --eagles-text-soft: rgba(255, 255, 255, 0.7);
+  --eagles-text-muted: rgba(255, 255, 255, 0.5);
+  --eagles-on-lime: #000000;
+
+  --eagles-radius: 0.75rem;
+  --eagles-font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
+
+  /* Bebas Neue no tiene cursiva, así que inclinamos la letra nosotros */
+  --eagles-slant: -8deg;
+
+  /* Tamaño mínimo de un botón para tocarlo bien con el dedo */
+  --eagles-touch: 44px;
+}
+
+/* Bootstrap usa nuestros colores en su modo oscuro */
+[data-bs-theme='dark'] {
+  --bs-body-font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --bs-body-bg: var(--eagles-bg);
+  --bs-body-color: var(--eagles-text);
+  --bs-secondary-color: var(--eagles-text-muted);
+  --bs-tertiary-bg: var(--eagles-surface-alt);
+  --bs-border-color: #2c3030;
+  --bs-primary: var(--eagles-lime);
+  --bs-primary-rgb: 205, 220, 57;
+  --bs-link-color: var(--eagles-lime);
+  --bs-link-color-rgb: 205, 220, 57;
+  --bs-link-hover-color: var(--eagles-lime-light);
+  --bs-border-radius: var(--eagles-radius);
+}
+
+body {
+  /* Un brillo verde suave en el fondo, como en la web del club */
+  background:
+    radial-gradient(ellipse at 85% -10%, rgba(106, 247, 120, 0.12), transparent 55%),
+    radial-gradient(ellipse at 0% 100%, rgba(205, 220, 57, 0.06), transparent 50%),
+    var(--eagles-bg);
+  min-height: 100vh;
+}
+
+.card {
+  --bs-card-bg: var(--eagles-surface);
+  --bs-card-color: var(--eagles-text);
+  --bs-card-cap-bg: transparent;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: var(--eagles-radius);
+}
+
+.section-title {
+  display: flex;
+  align-items: center;
+  font-family: var(--eagles-font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--eagles-lime);
+
+  /* La raya lima inclinada delante de cada título */
+  &::before {
+    content: '';
+    flex-shrink: 0;
+    width: 0.32em;
+    height: 0.85em;
+    margin-right: 0.45em;
+    background: var(--eagles-gradient);
+    transform: skewX(var(--eagles-slant));
+  }
+}
+
+/* Para inclinar un texto (nuestra "cursiva") */
+.slanted {
+  display: inline-block;
+  font-style: normal;
+  transform: skewX(var(--eagles-slant));
+}
+
+.form-control,
+.form-select,
+.input-group-text {
+  min-height: var(--eagles-touch);
+  background-color: var(--eagles-surface-alt);
+  border-color: transparent;
+  color: var(--eagles-text);
+}
+
+.form-label {
+  margin-bottom: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--eagles-text-soft);
+}
+
+.form-control::placeholder {
+  color: var(--eagles-text-muted);
+}
+
+.form-control:focus,
+.form-select:focus {
+  background-color: var(--eagles-surface-alt);
+  border-color: var(--eagles-lime);
+  box-shadow: 0 0 0 0.2rem rgba(205, 220, 57, 0.25);
+  color: var(--eagles-text);
+}
+
+/* Las casillas, en lima y con la marca en negro */
+.form-check-input {
+  border-color: var(--eagles-text-muted);
+
+  &:checked[type='checkbox'] {
+    --bs-form-check-bg-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3e%3cpath fill='none' stroke='%23000' stroke-linecap='round' stroke-linejoin='round' stroke-width='3' d='m6 10 3 3 6-6'/%3e%3c/svg%3e");
+    border-color: var(--eagles-lime);
+    background-color: var(--eagles-lime);
+  }
+
+  &:focus {
+    border-color: var(--eagles-lime);
+    box-shadow: 0 0 0 0.2rem rgba(205, 220, 57, 0.35);
+  }
+}
+
+/* Botones con los colores del club */
+.btn-eagles {
+  --bs-btn-bg: var(--eagles-lime);
+  --bs-btn-border-color: var(--eagles-lime);
+  --bs-btn-color: var(--eagles-on-lime);
+  --bs-btn-hover-bg: var(--eagles-lime-light);
+  --bs-btn-hover-border-color: var(--eagles-lime-light);
+  --bs-btn-hover-color: var(--eagles-on-lime);
+  --bs-btn-active-bg: var(--eagles-neon);
+  --bs-btn-active-border-color: var(--eagles-neon);
+  --bs-btn-active-color: var(--eagles-on-lime);
+  --bs-btn-focus-shadow-rgb: 205, 220, 57;
+}
+
+.btn-outline-eagles {
+  --bs-btn-color: var(--eagles-lime);
+  --bs-btn-border-color: var(--eagles-lime);
+  --bs-btn-hover-bg: var(--eagles-lime);
+  --bs-btn-hover-border-color: var(--eagles-lime);
+  --bs-btn-hover-color: var(--eagles-on-lime);
+  --bs-btn-active-bg: var(--eagles-lime);
+  --bs-btn-active-color: var(--eagles-on-lime);
+  --bs-btn-focus-shadow-rgb: 205, 220, 57;
+}
+
+/* Botones con un tamaño fácil de tocar */
+.btn-touch {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: var(--eagles-touch);
+  min-height: var(--eagles-touch);
+}
+
+/* Las barras deslizantes (vídeo y volumen) en lima */
+.form-range { accent-color: var(--eagles-lime); }
+.form-range::-webkit-slider-thumb { background-color: var(--eagles-lime); }
+.form-range::-moz-range-thumb { background-color: var(--eagles-lime); }
+.form-range::-webkit-slider-runnable-track { background-color: var(--eagles-surface-hover); }
+.form-range::-moz-range-track { background-color: var(--eagles-surface-hover); }
+.form-range:focus::-webkit-slider-thumb { box-shadow: 0 0 0 0.2rem rgba(205, 220, 57, 0.35); }
+
+::selection {
+  background: var(--eagles-lime);
+  color: var(--eagles-on-lime);
+}
+
+/* Si el sistema tiene activado "reducir movimiento", quitamos las animaciones */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

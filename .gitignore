@@ -1,0 +1,15 @@
+node_modules/
+.angular/
+.expo/
+dist/
+lib/
+*.log
+# Datos guardados del emulador de Firestore
+.emulator-data/
+firebase-export-*/
+.env
+.env.*
+# Claves privadas: nunca en el repo
+*service-account*.json
+*.jks
+*.keystore

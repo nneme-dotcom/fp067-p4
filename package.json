@@ -1,0 +1,8 @@
+{
+  "name": "fp067-p4",
+  "private": true,
+  "scripts": {
+    "demo": "npm --prefix functions run build && node functions/scripts/demo.mjs",
+    "build": "npm --prefix functions run build && npm --prefix web run build && npm --prefix mobile run typecheck"
+  }
+}

@@ -1,0 +1,65 @@
+rules_version = '2';
+
+// Reglas del P4. Solo las usa el emulador de Firestore (firebase.emulators.json).
+// NO publicarlas nunca: en la consola están las reglas que comparten las otras apps del proyecto.
+//
+// No hay login (decisión del proyecto), así que no se puede saber quién escribe. Lo que sí se
+// comprueba es que cada documento tenga los campos y los tipos correctos. Borrar no se permite a
+// nadie porque ninguna de las dos apps borra.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Drills: la biblioteca es de solo lectura. Los carga el script de functions/seed, que usa el SDK
+    // de administrador y no pasa por las reglas.
+    match /drills/{drillId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Jugadoras: todos las leen y nadie las cambia desde las apps. También las carga el script.
+    match /players/{playerId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Entrenamientos: los crea y edita la web del entrenador.
+    match /trainings/{trainingId} {
+      function validTraining(data) {
+        return data.keys().hasAll(['title', 'date', 'place', 'drillIds', 'calledIds', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['title', 'date', 'place', 'notes', 'drillIds', 'calledIds', 'createdAt', 'updatedAt'])
+          && data.title is string && data.title.size() > 0 && data.title.size() <= 200
+          && data.date is timestamp
+          && data.place is string && data.place.size() <= 200
+          && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
+          && data.drillIds is list && data.drillIds.size() <= 50
+          && data.calledIds is list && data.calledIds.size() <= 50
+          && data.createdAt is timestamp
+          && data.updatedAt is timestamp;
+      }
+
+      allow read: if true;
+      allow create, update: if validTraining(request.resource.data);
+
+      // Respuestas: una por jugadora (el id del documento es el de la jugadora) y solo si está convocada.
+      match /responses/{playerId} {
+        allow read: if true;
+        allow create, update: if request.resource.data.keys().hasAll(['answer', 'answeredAt'])
+          && request.resource.data.keys().hasOnly(['answer', 'answeredAt'])
+          && request.resource.data.answer in ['going', 'notGoing']
+          && request.resource.data.answeredAt is timestamp
+          && playerId in get(/databases/$(database)/documents/trainings/$(trainingId)).data.calledIds;
+      }
+    }
+
+    // Dispositivos: el id es el token de FCM. Cada app guarda el suyo, pero nadie puede leerlos
+    // ni listarlos. Las funciones sí los leen, porque el SDK de administrador no pasa por las reglas.
+    match /devices/{token} {
+      allow read: if false;
+      allow create, update: if request.resource.data.keys().hasAll(['platform', 'role', 'playerId', 'updatedAt'])
+        && request.resource.data.keys().hasOnly(['platform', 'role', 'playerId', 'updatedAt'])
+        && request.resource.data.platform in ['web', 'android']
+        && request.resource.data.role in ['coach', 'player']
+        && (request.resource.data.playerId == null || request.resource.data.playerId is string)
+        && request.resource.data.updatedAt is timestamp;
+    }
+  }
+}

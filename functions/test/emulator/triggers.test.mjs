@@ -1,0 +1,108 @@
+// Escribe en el emulador de Firestore y comprueba qué avisos envían las funciones
+import assert from 'node:assert/strict';
+import { execFileSync } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
+import { beforeEach, test } from 'node:test';
+import { setTimeout as wait } from 'node:timers/promises';
+import { fileURLToPath } from 'node:url';
+import { initializeApp } from 'firebase-admin/app';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
+
+const PROJECT = 'demo-fp067-p4';
+assert.ok(process.env.FIRESTORE_EMULATOR_HOST, 'Run it with: npm run test:emulator');
+initializeApp({ projectId: PROJECT });
+const db = getFirestore();
+
+// Los avisos que las funciones han "enviado" en esta prueba
+const sent = () =>
+  readFileSync(process.env.SENT_FILE, 'utf-8')
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => JSON.parse(line));
+
+const titleFor = (token) => sent().find((m) => m.tokens.includes(token))?.notification.title;
+
+// Espera hasta que se cumpla la condición (las funciones tardan un poco en dispararse)
+async function until(condition, what) {
+  for (let i = 0; i < 300; i++) {
+    if (await condition()) return;
+    await wait(100);
+  }
+  assert.fail(`Timeout: ${what}. Sent: ${JSON.stringify(sent())}`);
+}
+
+beforeEach(() => writeFileSync(process.env.SENT_FILE, ''));
+
+const training = {
+  title: 'Serve day',
+  date: Timestamp.fromDate(new Date('2026-12-22T18:00:00Z')),
+  place: 'Echternach gym',
+  drillIds: ['a'],
+  calledIds: ['player-01', 'player-02'],
+  createdAt: Timestamp.now(),
+  updatedAt: Timestamp.now(),
+};
+const ref = db.doc('trainings/t1');
+
+test('el script copia los drills reales y carga las 12 jugadoras', async () => {
+  execFileSync('node', [fileURLToPath(new URL('../../seed/load-data.mjs', import.meta.url)), PROJECT]);
+  assert.ok((await db.collection('drills').get()).size > 0);
+  assert.equal((await db.collection('players').get()).size, 12);
+  assert.deepEqual((await db.doc('players/player-02').get()).data(), { name: 'Mia Laurent', number: 3 });
+});
+
+test('crear un entrenamiento avisa a las convocadas y al entrenador, y borra el token caducado', async () => {
+  const device = (token, platform, role, playerId) =>
+    db.doc(`devices/${token}`).set({ platform, role, playerId, updatedAt: Timestamp.now() });
+  await device('phone-01', 'android', 'player', 'player-01');
+  await device('expired-02', 'android', 'player', 'player-02');
+  await device('phone-03', 'android', 'player', 'player-03');
+  await device('web-coach', 'web', 'coach', null);
+
+  await ref.set(training);
+  await until(() => sent().length === 2, 'two messages');
+
+  const [players, coach] = sent();
+  assert.deepEqual(players.tokens.sort(), ['expired-02', 'phone-01']);
+  assert.deepEqual(players.data, { type: 'training', trainingId: 't1' });
+  assert.equal(players.android.notification.channelId, 'trainings');
+  assert.deepEqual(coach.tokens, ['web-coach']);
+
+  await until(async () => !(await db.doc('devices/expired-02').get()).exists, 'expired token deleted');
+  assert.equal((await db.collection('devices').get()).size, 3);
+});
+
+test('editar avisa del cambio y convoca a la nueva; cambiar solo las notas no avisa', async () => {
+  await ref.update({ notes: 'Bring water' });
+  await ref.update({ place: 'Beach', calledIds: ['player-01', 'player-03'] });
+  await until(() => sent().length === 3, 'three messages');
+
+  assert.equal(titleFor('phone-03'), "You're called up: Serve day");
+  assert.equal(titleFor('phone-01'), 'Training updated: Serve day');
+  assert.equal(titleFor('web-coach'), 'Training updated: Serve day');
+});
+
+test('responder avisa solo al entrenador, y repetir la misma respuesta no avisa', async () => {
+  const response = ref.collection('responses').doc('player-01');
+  await response.set({ answer: 'going', answeredAt: Timestamp.now() });
+  await until(() => sent().length === 1, 'first answer');
+  assert.deepEqual(sent()[0].tokens, ['web-coach']);
+  assert.equal(sent()[0].notification.title, 'Clara Weiss is going');
+  assert.deepEqual(sent()[0].data, { type: 'response', trainingId: 't1' });
+
+  await response.set({ answer: 'going', answeredAt: Timestamp.now() });
+  await response.set({ answer: 'notGoing', answeredAt: Timestamp.now() });
+  await until(() => sent().length === 2, 'second answer');
+  assert.equal(sent()[1].notification.title, "Clara Weiss can't go");
+});
+
+test('borrar un entrenamiento no avisa', async () => {
+  await ref.delete();
+  // Se crea otro después: cuando llegan sus dos avisos, el borrado ya ha pasado por la función
+  await db.doc('trainings/t2').set({ ...training, title: 'Block day' });
+  await until(() => titleFor('web-coach') !== undefined, 'messages of the new training');
+  assert.deepEqual(
+    sent().map((m) => m.data.trainingId),
+    ['t2', 't2'],
+  );
+});

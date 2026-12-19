@@ -1,0 +1,20 @@
+{
+  "functions": [
+    {
+      "source": "functions",
+      "codebase": "default",
+      "runtime": "nodejs24",
+      "predeploy": ["node functions/scripts/no-deploy.mjs"]
+    }
+  ],
+  "firestore": {
+    "rules": "firestore.p4.rules",
+    "predeploy": ["node functions/scripts/no-deploy.mjs"]
+  },
+  "emulators": {
+    "functions": { "host": "127.0.0.1", "port": 5101 },
+    "firestore": { "host": "127.0.0.1", "port": 8180, "websocketPort": 9250 },
+    "ui": { "enabled": true, "host": "127.0.0.1", "port": 4100 },
+    "singleProjectMode": false
+  }
+}

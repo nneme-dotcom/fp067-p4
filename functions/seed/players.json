@@ -1,0 +1,14 @@
+[
+  { "playerId": "player-01", "name": "Clara Weiss", "number": 1 },
+  { "playerId": "player-02", "name": "Mia Laurent", "number": 3 },
+  { "playerId": "player-03", "name": "Sofia Marino", "number": 4 },
+  { "playerId": "player-04", "name": "Emma Novak", "number": 5 },
+  { "playerId": "player-05", "name": "Lena Hoffmann", "number": 7 },
+  { "playerId": "player-06", "name": "Ines Duarte", "number": 8 },
+  { "playerId": "player-07", "name": "Zoe Martin", "number": 9 },
+  { "playerId": "player-08", "name": "Nora Lindgren", "number": 10 },
+  { "playerId": "player-09", "name": "Julia Kowalska", "number": 11 },
+  { "playerId": "player-10", "name": "Alice Becker", "number": 12 },
+  { "playerId": "player-11", "name": "Maya Rossi", "number": 14 },
+  { "playerId": "player-12", "name": "Elisa Fontaine", "number": 17 }
+]

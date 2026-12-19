@@ -1,0 +1,94 @@
+# VBE Eagles Echternach · Trainings and push notifications (Product 4)
+
+The coach plans a training in the web app and calls the players. The players get a push notification on their phone, open the training and answer if they are going. The coach gets a notification with each answer.
+
+This is Product 4 of the subject FP.451 *Front-end development with advanced frameworks in mobile environments* (CFGS DAW, UOC). I do it alone: Nadir Neme Rodriguez.
+
+## The three parts
+
+| Folder | What it is | Made with |
+|---|---|---|
+| [`functions/`](functions/README.md) | The Cloud Functions that send the push messages | TypeScript, Firebase Functions and Admin SDK |
+| [`web/`](web/README.md) | The coach's app: drills, trainings and live answers | Angular and AngularFire |
+| [`mobile/`](mobile/README.md) | The players' app for Android: my trainings and my answer | React Native (Expo) and React Native Firebase |
+
+Each folder has its own README with the details. In the main folder there are also:
+
+- `firebase.emulators.json`: the configuration of the Firebase emulators.
+- `firestore.p4.rules`: the Firestore rules. Only the emulator uses them.
+
+## How a notification travels
+
+1. Each app asks for permission, gets its token from Firebase Cloud Messaging (FCM) and saves it in the `devices` collection.
+2. The coach creates or edits a training, and it is saved in `trainings`.
+3. That change runs the function `notifyTraining`, which sends a push message to the called players and to the coach.
+4. The player taps the notification, the training opens and the answer is saved in `trainings/{id}/responses`.
+5. That runs `notifyResponse`, which tells the coach.
+
+## What you need
+
+| For | You need |
+|---|---|
+| Everything | Node.js 24 |
+| The Firebase emulators | Java 25, and a Google account with access to the Firebase project (it sends the push messages) |
+| The web | A browser that supports push notifications |
+| The Android app | JDK 17, Android Studio with its SDK, and an Android emulator **with Google Play** |
+
+There are two versions of Java: the Firebase emulators ask for 25 and the Android build uses 17. Java 25 can be the one in the `PATH`, and `JAVA_HOME` points to JDK 17 only in the terminal that builds the Android app.
+
+## How to run it
+
+Use one terminal for each part, and start the emulators first.
+
+**1. Firebase emulators**, from the main folder:
+
+```bash
+npm --prefix functions install                                         # only the first time
+node functions/node_modules/firebase-tools/lib/bin/firebase.js login   # only the first time
+npm run demo
+```
+
+It starts Firestore and the functions, and loads the drills and 12 made-up players. The data and the logs are at http://127.0.0.1:4100. To stop it, press **Ctrl+C** once and wait until the data is saved.
+
+**2. Web**, at http://localhost:4200:
+
+```bash
+cd web
+npm install     # only the first time
+npm start
+```
+
+Press **Turn on notifications** to receive them in that browser.
+
+**3. Android app**, with the Android emulator open. In PowerShell:
+
+```powershell
+cd mobile
+$env:JAVA_HOME = "<JDK 17 folder>"
+$env:ANDROID_HOME = "<Android SDK folder>"
+npm install
+npx expo prebuild --platform android --clean
+npx expo run:android
+```
+
+The first build takes more than 10 minutes. Choose a player and allow the notifications.
+
+Then create a training in the web and call that player: the notification arrives on the phone and in the browser.
+
+## Why the functions run in the emulator
+
+Deploying Cloud Functions needs the Blaze plan, which is pay as you go and has no guaranteed spending limit. I keep the project on the free plan, so the functions run on my computer with the Firebase Emulator Suite.
+
+- **The code is the same** that would be deployed: the functions listen to real Firestore events, in the emulator.
+- **The push messages are real.** FCM has no emulator, so they go through the real service to the phone and the browser.
+- **The data is local.** The trainings, the players, the answers and the devices are only in the Firestore emulator. The real database is only read, to copy the drills.
+- **The limit:** notifications are sent only while `npm run demo` is running on this computer.
+
+## Checks
+
+```bash
+npm run build                    # builds the functions and the web, and checks the types of the mobile app
+npm --prefix functions test      # tests of the functions
+```
+
+The first one needs the three folders installed (`npm install` in each one).

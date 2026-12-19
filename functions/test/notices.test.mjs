@@ -32,6 +32,7 @@ test('no cuentan las notas, la misma fecha en otro objeto ni el orden de las con
   const after = { ...training, notes: 'Bring water', date: at('2026-12-22T18:00:00Z'), calledIds: ['p2', 'p1'] };
   assert.deepEqual(changedFields(training, after), []);
   assert.deepEqual(trainingNotices(training, after), []);
+  assert.deepEqual(trainingNotices(training, { ...training, updatedAt: at('2026-12-20T10:00:00Z') }), []);
 });
 
 test('al crear: convocatoria a las jugadoras y aviso al entrenador', () => {

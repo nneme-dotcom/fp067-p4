@@ -32,7 +32,8 @@ async function sendToTokens(tokens: string[], notice: Notice, data: Record<strin
     data,
     android: { priority: 'high', notification: { channelId: 'trainings' } },
   });
-  logger.info(`${notice.title}: ${result.successCount} sent, ${result.failureCount} failed`);
+  // Sin el título del aviso, porque puede llevar el nombre de una jugadora
+  logger.info(`${data.type} ${data.trainingId}: ${result.successCount} sent, ${result.failureCount} failed`);
 
   // Las respuestas vienen en el mismo orden que los tokens
   for (const [i, response] of result.responses.entries()) {

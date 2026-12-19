@@ -31,6 +31,13 @@ async function until(condition, what) {
   assert.fail(`Timeout: ${what}. Sent: ${JSON.stringify(sent())}`);
 }
 
+// Espera a que lleguen los avisos y un segundo más, por si llega alguno que no debería
+async function untilSent(count, what) {
+  await until(() => sent().length >= count, what);
+  await wait(1000);
+  assert.equal(sent().length, count, what);
+}
+
 beforeEach(() => writeFileSync(process.env.SENT_FILE, ''));
 
 const training = {
@@ -60,7 +67,7 @@ test('crear un entrenamiento avisa a las convocadas y al entrenador, y borra el 
   await device('web-coach', 'web', 'coach', null);
 
   await ref.set(training);
-  await until(() => sent().length === 2, 'two messages');
+  await untilSent(2, 'two messages');
 
   const [players, coach] = sent();
   assert.deepEqual(players.tokens.sort(), ['expired-02', 'phone-01']);
@@ -75,7 +82,7 @@ test('crear un entrenamiento avisa a las convocadas y al entrenador, y borra el 
 test('editar avisa del cambio y convoca a la nueva; cambiar solo las notas no avisa', async () => {
   await ref.update({ notes: 'Bring water' });
   await ref.update({ place: 'Beach', calledIds: ['player-01', 'player-03'] });
-  await until(() => sent().length === 3, 'three messages');
+  await untilSent(3, 'three messages');
 
   assert.equal(titleFor('phone-03'), "You're called up: Serve day");
   assert.equal(titleFor('phone-01'), 'Training updated: Serve day');
@@ -85,14 +92,14 @@ test('editar avisa del cambio y convoca a la nueva; cambiar solo las notas no av
 test('responder avisa solo al entrenador, y repetir la misma respuesta no avisa', async () => {
   const response = ref.collection('responses').doc('player-01');
   await response.set({ answer: 'going', answeredAt: Timestamp.now() });
-  await until(() => sent().length === 1, 'first answer');
+  await untilSent(1, 'first answer');
   assert.deepEqual(sent()[0].tokens, ['web-coach']);
   assert.equal(sent()[0].notification.title, 'Clara Weiss is going');
   assert.deepEqual(sent()[0].data, { type: 'response', trainingId: 't1' });
 
   await response.set({ answer: 'going', answeredAt: Timestamp.now() });
   await response.set({ answer: 'notGoing', answeredAt: Timestamp.now() });
-  await until(() => sent().length === 2, 'second answer');
+  await untilSent(2, 'second answer');
   assert.equal(sent()[1].notification.title, "Clara Weiss can't go");
 });
 
@@ -100,9 +107,23 @@ test('borrar un entrenamiento no avisa', async () => {
   await ref.delete();
   // Se crea otro después: cuando llegan sus dos avisos, el borrado ya ha pasado por la función
   await db.doc('trainings/t2').set({ ...training, title: 'Block day' });
-  await until(() => titleFor('web-coach') !== undefined, 'messages of the new training');
+  await untilSent(2, 'messages of the new training');
   assert.deepEqual(
     sent().map((m) => m.data.trainingId),
     ['t2', 't2'],
   );
+});
+
+test('un fallo del servidor de FCM no borra el dispositivo ni impide el aviso al entrenador', async () => {
+  const broken = db.doc('devices/broken-04');
+  await broken.set({ platform: 'android', role: 'player', playerId: 'player-04', updatedAt: Timestamp.now() });
+  await db.doc('trainings/t3').set({ ...training, calledIds: ['player-04'] });
+  await untilSent(2, 'messages with a server error');
+  assert.ok((await broken.get()).exists);
+  assert.equal(titleFor('web-coach'), 'Training created: Serve day');
+});
+
+test('la respuesta a un entrenamiento que no existe no avisa', async () => {
+  await db.doc('trainings/missing/responses/player-01').set({ answer: 'going', answeredAt: Timestamp.now() });
+  await untilSent(0, 'no messages');
 });

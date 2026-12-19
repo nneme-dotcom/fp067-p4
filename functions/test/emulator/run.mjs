@@ -1,5 +1,6 @@
 // Arranca los emuladores de Firestore y Functions, pasa las pruebas de esta carpeta y los cierra.
-// El proyecto empieza por "demo-": así el emulador nunca puede tocar datos reales.
+// El proyecto empieza por "demo-": así el emulador nunca puede escribir datos reales.
+// Hace falta internet: una prueba copia los drills reales, que solo se leen.
 import { spawnSync } from 'node:child_process';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';

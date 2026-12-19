@@ -22,6 +22,7 @@ export function trainingDocuments({ trainings }) {
         title: session.title,
         date: new Date(`${id}T${session.start}:00${WINTER_OFFSET}`),
         place: trainings.place,
+        notes: session.notes,
         drillIds: [],
         calledIds: [],
       },

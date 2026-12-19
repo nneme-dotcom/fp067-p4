@@ -1,0 +1,45 @@
+{
+  "expo": {
+    "name": "VBE Eagles Drills",
+    "slug": "fp067-p4",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "com.nneme.eaglesdrills",
+      "googleServicesFile": "./google-services.json",
+      "permissions": ["android.permission.POST_NOTIFICATIONS"],
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-font",
+      "expo-video",
+      "@react-native-firebase/app",
+      [
+        "@react-native-firebase/messaging",
+        {
+          "android": {
+            "notificationIcon": "./assets/notification_icon.xml",
+            "notificationColor": "#cddc39"
+          }
+        }
+      ],
+      ["expo-build-properties", { "android": { "kotlinVersion": "2.4.0" } }],
+      "./plugins/withTrainingsChannel"
+    ],
+    "backgroundColor": "#000000"
+  }
+}

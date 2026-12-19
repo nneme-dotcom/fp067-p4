@@ -3,9 +3,10 @@
 App en **React Native (Expo)** para las jugadoras de VBE Eagles Echternach. Cada jugadora ve los entrenamientos a los que está convocada, recibe un **aviso push** cuando el entrenador crea o cambia uno y responde si va o no. Conserva la biblioteca de drills, el detalle y el vídeo del Producto 3.
 
 ## Pantallas
-- **My trainings** (inicio): los entrenamientos de la jugadora, separados en próximos y pasados, con su respuesta. Desde aquí se abre la biblioteca de drills y se cambia de jugadora.
+- **My trainings** (inicio): los entrenamientos de la jugadora, separados en próximos y pasados, con su respuesta. Desde aquí se abren el calendario y la biblioteca de drills, se cambia de jugadora y se elige el tema claro u oscuro.
 - **Who are you?**: lista de jugadoras. Sale la primera vez que se abre la app y la elección se guarda en el móvil (AsyncStorage). No hay login.
 - **Training**: fecha, hora, lugar, notas, drills en orden y los botones **I'm going** / **I can't go**. El que está en lima es la respuesta actual, y se puede cambiar.
+- **Match calendar**: los partidos por mes, en casa o fuera. Solo se consulta: los cambia el entrenador en la web.
 - **Drills**, **Drill** y **Video**: la biblioteca del Producto 3, solo lectura.
 
 ## Avisos push
@@ -25,18 +26,20 @@ Android exige tres cosas más, que se configuran en `app.json`:
 - `firebase.json`, que pone `trainings` como canal por defecto si un mensaje llega sin canal.
 
 ## Dos librerías de Firebase
-- **Datos:** el SDK de JavaScript (Firestore Lite), igual que en el Producto 3, conectado al **emulador de Firestore** que se ejecuta en el ordenador con las Cloud Functions (puerto 8180).
+- **Datos:** el SDK de JavaScript (Firestore Lite), igual que en el Producto 3.
 - **Push:** `@react-native-firebase/app` y `/messaging`, porque recibir avisos con la app cerrada necesita código nativo. Usa el Firebase real: el token y los avisos no se emulan. Por eso la app ya no funciona en Expo Go ni en CodeSandbox: hay que compilarla.
 
-## Dónde está el emulador de Firestore
-La dirección del ordenador es un único valor, `FIRESTORE_HOST`, en [`src/firebase.ts`](src/firebase.ts):
+## Tema claro y oscuro
+Los colores de los dos temas están en [`src/theme.ts`](src/theme.ts). Cada pantalla crea sus estilos con `makeStyles`, que recibe los colores del tema. Al principio la app usa el tema del móvil; si se toca el botón del sol o la luna, la elección se guarda en el dispositivo.
+
+## Datos reales o emulador
+La app usa el Firebase real. Para hacer pruebas con el emulador de Firestore se pone la dirección del ordenador en la variable de entorno `EXPO_PUBLIC_FIRESTORE_HOST`:
 
 | Dónde se prueba | Valor |
 |---|---|
-| Emulador de Android | `10.0.2.2` (por defecto, no hay que hacer nada) |
+| Emulador de Android | `10.0.2.2` |
+| Teléfono por USB, con `adb reverse tcp:8180 tcp:8180` | `127.0.0.1` |
 | Versión web | `127.0.0.1` |
-
-Para cambiarlo sin tocar el código se usa la variable de entorno `EXPO_PUBLIC_FIRESTORE_HOST`.
 
 El emulador usa HTTP sin cifrar. Android solo lo permite en la compilación de desarrollo (`debug`), que es la que se usa; en la `release` sigue bloqueado.
 
@@ -50,7 +53,7 @@ Hace falta:
 - Un emulador **con Google Play**: sin él no llegan los avisos.
 - El fichero `google-services.json` de la app Android `com.nneme.eaglesdrills`, descargado de la consola de Firebase y guardado en esta carpeta.
 
-Con los emuladores de Firebase ya en marcha (README de la raíz) y el emulador de Android abierto:
+Con el emulador de Android abierto (y, para hacer pruebas, los de Firebase en marcha y `EXPO_PUBLIC_FIRESTORE_HOST` con su valor):
 ```powershell
 $env:JAVA_HOME = "<carpeta del JDK 17>"
 $env:ANDROID_HOME = "<carpeta del SDK de Android>"

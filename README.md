@@ -1,6 +1,6 @@
 # VBE Eagles Echternach · Trainings and push notifications (Product 4)
 
-The coach plans a training in the web app and calls the players. The players get a push notification on their phone, open the training and answer if they are going. The coach gets a notification with each answer.
+The coach signs in to the web app, plans a training and calls the players. The players get a push notification on their phone, open the training and answer if they are going. The coach gets a notification with each answer. Both apps also show the match calendar, and have a light and a dark theme.
 
 This is Product 4 of the subject FP.451 *Front-end development with advanced frameworks in mobile environments* (CFGS DAW, UOC). I do it alone: Nadir Neme Rodriguez.
 
@@ -9,13 +9,13 @@ This is Product 4 of the subject FP.451 *Front-end development with advanced fra
 | Folder | What it is | Made with |
 |---|---|---|
 | [`functions/`](functions/README.md) | The Cloud Functions that send the push messages | TypeScript, Firebase Functions and Admin SDK |
-| [`web/`](web/README.md) | The coach's app: drills, trainings and live answers | Angular and AngularFire |
-| [`mobile/`](mobile/README.md) | The players' app for Android: my trainings and my answer | React Native (Expo) and React Native Firebase |
+| [`web/`](web/README.md) | The coach's app: drills, trainings, live answers and the match calendar | Angular and AngularFire |
+| [`mobile/`](mobile/README.md) | The players' app for Android: my trainings, my answer and the match calendar | React Native (Expo) and React Native Firebase |
 
 Each folder has its own README with the details. In the main folder there are also:
 
-- `firebase.emulators.json`: the configuration of the Firebase emulators.
-- `firestore.p4.rules`: the Firestore rules. Only the emulator uses them.
+- `firebase.json`: the configuration of the functions, the rules and the emulators.
+- `firestore.rules`: the Firestore rules. Only the coach can change trainings and matches.
 
 ## How a notification travels
 
@@ -48,7 +48,7 @@ node functions/node_modules/firebase-tools/lib/bin/firebase.js login   # only th
 npm run demo
 ```
 
-It starts Firestore and the functions, and loads the drills and 12 made-up players. The data and the logs are at http://127.0.0.1:4100. To stop it, press **Ctrl+C** once and wait until the data is saved.
+It starts Firestore, Authentication and the functions, and loads the drills, 12 made-up players, the matches and the trainings of January and February 2027, and a test coach. The data and the logs are at http://127.0.0.1:4100. To stop it, press **Ctrl+C** once and wait until the data is saved.
 
 **2. Web**, at http://localhost:4200:
 
@@ -58,7 +58,7 @@ npm install     # only the first time
 npm start
 ```
 
-Press **Turn on notifications** to receive them in that browser.
+Sign in with the test coach of `functions/seed/coach.json`, which exists only in the emulator. Then press **Turn on notifications** to receive them in that browser.
 
 **3. Android app**, with the Android emulator open. In PowerShell:
 
@@ -68,12 +68,13 @@ $env:JAVA_HOME = "<JDK 17 folder>"
 $env:ANDROID_HOME = "<Android SDK folder>"
 npm install
 npx expo prebuild --platform android --clean
+$env:EXPO_PUBLIC_FIRESTORE_HOST = "10.0.2.2"   # use the Firestore emulator
 npx expo run:android
 ```
 
 The first build takes more than 10 minutes. Choose a player and allow the notifications.
 
-Then create a training in the web and call that player: the notification arrives on the phone and in the browser.
+Then open a training in the web, add drills and call that player: the notification arrives on the phone and in the browser.
 
 ## Why the functions run in the emulator
 

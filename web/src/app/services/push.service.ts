@@ -4,6 +4,7 @@ import { Messaging, getToken, isSupported, onMessage } from '@angular/fire/messa
 import { Router } from '@angular/router';
 import { USES_EMULATOR } from '../emulator';
 import pushConfig from '../push.config.json';
+import { withTimeout } from '../timeout';
 import { NoticeService } from './notice.service';
 
 /** Cómo están los avisos en este navegador. */
@@ -86,13 +87,15 @@ export class PushService {
       );
 
       // El id del documento es el token: si se repite, no se crea otro dispositivo
-      await this.run(() =>
-        setDoc(doc(this.firestore, 'devices', token), {
-          platform: 'web',
-          role: 'coach',
-          playerId: null,
-          updatedAt: serverTimestamp(),
-        }),
+      await withTimeout(
+        this.run(() =>
+          setDoc(doc(this.firestore, 'devices', token), {
+            platform: 'web',
+            role: 'coach',
+            playerId: null,
+            updatedAt: serverTimestamp(),
+          }),
+        ),
       );
       this.status.set('on');
     } catch (err) {

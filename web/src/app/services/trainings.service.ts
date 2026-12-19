@@ -15,6 +15,7 @@ import {
 } from '@angular/fire/firestore';
 import { Observable, catchError, of } from 'rxjs';
 import { Training, TrainingData, TrainingResponse } from '../models/training';
+import { withTimeout } from '../timeout';
 
 /** Leer, crear y editar los entrenamientos, y leer las respuestas de las jugadoras. */
 @Injectable({ providedIn: 'root' })
@@ -40,7 +41,7 @@ export class TrainingsService {
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
     };
-    const ref = await this.run(() => addDoc(this.trainingsRef, document));
+    const ref = await withTimeout(this.run(() => addDoc(this.trainingsRef, document)));
     return ref.id;
   }
 
@@ -52,7 +53,7 @@ export class TrainingsService {
       notes: data.notes || deleteField(),
       updatedAt: serverTimestamp(),
     };
-    await this.run(() => updateDoc(doc(this.firestore, 'trainings', id), changes));
+    await withTimeout(this.run(() => updateDoc(doc(this.firestore, 'trainings', id), changes)));
   }
 
   /** Las respuestas de un entrenamiento, en tiempo real. */

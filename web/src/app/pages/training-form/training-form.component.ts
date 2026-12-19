@@ -1,5 +1,5 @@
 import { formatDate } from '@angular/common';
-import { Component, computed, effect, inject, input, signal } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { DrillPickerComponent } from '../../components/drill-picker/drill-picker.component';
@@ -10,9 +10,17 @@ import { NoticeService } from '../../services/notice.service';
 import { PlayersService } from '../../services/players.service';
 import { SelectionService } from '../../services/selection.service';
 import { TrainingsService } from '../../services/trainings.service';
+import { TimeoutError } from '../../timeout';
 
 /** Un campo obligatorio. Si solo tiene espacios, cuenta como vacío. */
 const required: ValidatorFn = (control) => (String(control.value).trim() ? null : { required: true });
+
+/** Una fecha que existe y con un año normal: al teclear se puede quedar en el año 26. */
+const validDate: ValidatorFn = (control) => {
+  if (!control.value) return null; // de esto se encarga "required"
+  const year = new Date(control.value).getFullYear();
+  return year >= 2000 && year < 2100 ? null : { date: true };
+};
 
 const text = (...validators: ValidatorFn[]) => new FormControl('', { nonNullable: true, validators });
 
@@ -39,7 +47,7 @@ export class TrainingFormComponent {
 
   protected readonly form = new FormGroup({
     title: text(required, Validators.maxLength(80)),
-    date: text(required),
+    date: text(required, validDate),
     place: text(required, Validators.maxLength(80)),
     notes: text(Validators.maxLength(500)),
   });
@@ -59,6 +67,8 @@ export class TrainingFormComponent {
   protected readonly loading = computed(() => !!this.id() && this.service.trainings() === null);
 
   private filled = false;
+  /** Lo que había al abrir el formulario. Se compara al salir, para no perder cambios sin avisar. */
+  private initial = '';
 
   constructor() {
     // Se rellena una sola vez: si Firestore manda cambios, no se borra lo que se está escribiendo
@@ -69,6 +79,7 @@ export class TrainingFormComponent {
       if (!this.id()) {
         this.drillIds.set(this.selection.ids());
         this.filled = true;
+        this.initial = this.content();
       } else if (training) {
         this.form.setValue({
           title: training.title,
@@ -80,14 +91,25 @@ export class TrainingFormComponent {
         this.drillIds.set(training.drillIds);
         this.calledIds.set(training.calledIds);
         this.filled = true;
+        this.initial = this.content();
       }
     });
+  }
+
+  private content(): string {
+    return JSON.stringify([this.form.getRawValue(), untracked(this.drillIds), untracked(this.calledIds)]);
+  }
+
+  /** La llama el router al salir de la página, también si se ha tocado un aviso. */
+  canLeave(): boolean {
+    return !this.filled || this.content() === this.initial || confirm('Leave this page? Your changes will be lost.');
   }
 
   /** El mensaje de error de un campo, o null si está bien o aún no se ha tocado. */
   protected error(name: 'title' | 'date' | 'place' | 'notes'): string | null {
     const control = this.form.controls[name];
     if (!control.touched || !control.errors) return null;
+    if (control.errors['date']) return 'Enter a valid date.';
     return control.errors['maxlength'] ? 'This text is too long.' : 'This field is required.';
   }
 
@@ -117,10 +139,22 @@ export class TrainingFormComponent {
         id = await this.service.create(data);
         this.selection.clear();
       }
+      this.initial = this.content(); // ya está guardado: se puede salir sin preguntar
       this.notices.show({ kind: 'success', text: `“${data.title}” was saved.` });
       await this.router.navigate(['/trainings', id]);
     } catch (err) {
       console.error('Could not save the training:', err);
+      if (err instanceof TimeoutError) {
+        // Sigue pendiente: se sale del formulario para que no se guarde dos veces
+        this.initial = this.content();
+        if (!this.id()) this.selection.clear();
+        this.notices.show({
+          kind: 'danger',
+          text: 'The Firebase emulator is not answering. Keep this page open: the training will be saved when it is back.',
+        });
+        await this.router.navigate(['/trainings']);
+        return;
+      }
       this.notices.show({
         kind: 'danger',
         text: 'The training could not be saved. Check that the Firebase emulator is running.',

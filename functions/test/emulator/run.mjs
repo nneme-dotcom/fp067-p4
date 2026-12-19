@@ -1,4 +1,4 @@
-// Arranca los emuladores de Firestore y Functions, pasa las pruebas de esta carpeta y los cierra.
+// Arranca los emuladores de Firestore, Functions y Auth, pasa las pruebas de esta carpeta y los cierra.
 // El proyecto empieza por "demo-": así el emulador nunca puede escribir datos reales.
 // Hace falta internet: una prueba copia los drills reales, que solo se leen.
 import { spawnSync } from 'node:child_process';
@@ -15,8 +15,7 @@ const result = spawnSync(
   [
     fileURLToPath(new URL('../../node_modules/firebase-tools/lib/bin/firebase.js', import.meta.url)),
     'emulators:exec',
-    '--only=functions,firestore',
-    '--config=firebase.emulators.json',
+    '--only=functions,firestore,auth',
     '--project=demo-fp067-p4',
     'node --test functions/test/emulator/*.test.mjs',
   ],

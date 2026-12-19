@@ -48,6 +48,9 @@ export function trainingNotices(before: Training | undefined, after: Training | 
   });
 
   if (!before) {
+    // Sin convocadas es un borrador del calendario: todavía no hay nada que avisar
+    if (after.calledIds.length === 0) return [];
+
     const coachNotice: Notice = {
       to: 'coach',
       title: `Training created: ${after.title}`,

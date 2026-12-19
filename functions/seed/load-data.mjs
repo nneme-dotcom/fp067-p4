@@ -1,33 +1,78 @@
-// Carga los datos iniciales en el emulador de Firestore. Lo lanza "npm run demo".
-// - drills: se copian del Firestore real, que solo se lee. Si ya están, no se vuelve a pedir nada.
-// - players: las 12 jugadoras ficticias de players.json.
+// Carga los datos iniciales: drills, jugadoras, partidos y entrenamientos.
+//   Emulador (lo lanza "npm run demo"):  node load-data.mjs
+//   Proyecto real:                       node load-data.mjs --production <id del proyecto>
+// El real necesita la clave de una cuenta de servicio en GOOGLE_APPLICATION_CREDENTIALS.
+// Los entrenamientos, los partidos y los drills que ya existen no se tocan.
 import { readFile } from 'node:fs/promises';
 import { initializeApp as initializeAdmin } from 'firebase-admin/app';
-import { getFirestore as getLocalFirestore } from 'firebase-admin/firestore';
+import { getAuth } from 'firebase-admin/auth';
+import { getFirestore, Timestamp } from 'firebase-admin/firestore';
 import { initializeApp } from 'firebase/app';
-import { collection, getDocs, getFirestore } from 'firebase/firestore/lite';
+import { collection, getDocs, getFirestore as getPublicFirestore } from 'firebase/firestore/lite';
+import { matchDocuments, trainingDocuments } from './calendar.mjs';
 
-// Puesto aquí a mano para que este script no pueda escribir en ningún otro sitio
-process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8180';
-const projectId = process.argv[2] ?? 'fp451-9b6d0';
+// El proyecto del P2, de donde se copian los drills
+const DRILLS_PROJECT = 'fp451-9b6d0';
 
-initializeAdmin({ projectId });
-const local = getLocalFirestore();
-const batch = local.batch(); // o se guarda todo o nada
+const production = process.argv[2] === '--production';
+const projectId = production ? process.argv[3] : (process.argv[2] ?? DRILLS_PROJECT);
 
-const saved = await local.collection('drills').limit(1).get();
-if (saved.empty) {
-  // El SDK web, sin login: con las reglas publicadas puede leer los drills
-  const real = getFirestore(initializeApp({ projectId: 'fp451-9b6d0' }));
-  const drills = await getDocs(collection(real, 'drills'));
-  drills.forEach((drill) => batch.set(local.collection('drills').doc(drill.id), drill.data()));
-  console.log(`${drills.size} drills copied to the emulator.`);
+if (production) {
+  if (!projectId || !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
+    console.error('Usage: node load-data.mjs --production <project id>, with GOOGLE_APPLICATION_CREDENTIALS set.');
+    process.exit(1);
+  }
+} else {
+  // Puesto aquí a mano para que, sin --production, no se pueda escribir en ningún otro sitio
+  process.env.FIRESTORE_EMULATOR_HOST = '127.0.0.1:8180';
+  process.env.FIREBASE_AUTH_EMULATOR_HOST = '127.0.0.1:9199';
 }
 
-const players = JSON.parse(await readFile(new URL('./players.json', import.meta.url), 'utf-8'));
+const readJson = async (name) => JSON.parse(await readFile(new URL(name, import.meta.url), 'utf-8'));
+
+initializeAdmin({ projectId });
+const db = getFirestore();
+const batch = db.batch(); // o se guarda todo o nada
+
+// DRILLS: se copian del proyecto del P2, que solo se lee. El SDK web no necesita login para eso.
+const saved = await db.collection('drills').limit(1).get();
+if (saved.empty) {
+  const source = getPublicFirestore(initializeApp({ projectId: DRILLS_PROJECT }));
+  const drills = await getDocs(collection(source, 'drills'));
+  drills.forEach((drill) => batch.set(db.collection('drills').doc(drill.id), drill.data()));
+  console.log(`${drills.size} drills copied.`);
+}
+
+// JUGADORAS
+const players = await readJson('./players.json');
 for (const { playerId, ...data } of players) {
-  batch.set(local.collection('players').doc(playerId), data);
+  batch.set(db.collection('players').doc(playerId), data);
+}
+
+// CALENDARIO: solo lo que falta, para no borrar lo que ya ha cambiado el entrenador
+async function addMissing(name, documents) {
+  const found = await db.getAll(...documents.map(({ id }) => db.collection(name).doc(id)));
+  const missing = documents.filter((_, i) => !found[i].exists);
+  for (const { id, data } of missing) batch.set(db.collection(name).doc(id), data);
+  console.log(`${missing.length} ${name} added.`);
+}
+
+const calendar = await readJson('./calendar.json');
+const now = Timestamp.now();
+await addMissing('matches', matchDocuments(calendar));
+await addMissing(
+  'trainings',
+  trainingDocuments(calendar).map(({ id, data }) => ({ id, data: { ...data, createdAt: now, updatedAt: now } })),
+);
+
+// ENTRENADOR DE PRUEBA: solo en el emulador. En el proyecto real se crea en la consola de Firebase.
+if (!production) {
+  const { email, password } = await readJson('./coach.json');
+  const user = await getAuth()
+    .getUserByEmail(email)
+    .catch(() => getAuth().createUser({ email, password }));
+  batch.set(db.collection('coaches').doc(user.uid), { email });
 }
 
 await batch.commit();
-console.log(`${players.length} players saved in the emulator.`);
+console.log(`Data ready in ${production ? projectId : 'the emulator'}.`);

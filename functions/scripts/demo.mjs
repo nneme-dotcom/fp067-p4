@@ -1,4 +1,4 @@
-// Arranca en este PC los emuladores de Firestore y Functions y carga los datos iniciales.
+// Arranca en este PC los emuladores de Firestore, Functions y Auth y carga los datos iniciales.
 // Uso, desde la raíz: npm run demo. Se para con Ctrl+C, y entonces guarda los datos.
 import { spawn } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
@@ -11,8 +11,7 @@ const emulators = spawn(
   [
     path('../node_modules/firebase-tools/lib/bin/firebase.js'),
     'emulators:start',
-    '--only=functions,firestore',
-    '--config=firebase.emulators.json',
+    '--only=functions,firestore,auth',
     // El id es el real porque los tokens de FCM son de ese proyecto. Los datos no: las
     // funciones no arrancan si no hay emulador de Firestore (ver src/index.ts).
     '--project=fp451-9b6d0',

@@ -1,13 +1,26 @@
 rules_version = '2';
 
-// Reglas del P4. Solo las usa el emulador de Firestore (firebase.emulators.json).
-// NO publicarlas nunca: en la consola están las reglas que comparten las otras apps del proyecto.
+// Reglas del P4, para el emulador y para su proyecto de Firebase.
+// NO publicarlas en el proyecto del P2 y el P3: ahí las reglas las comparten otras apps
+// (firebase.json lo impide con protect-shared-project.mjs).
 //
-// No hay login (decisión del proyecto), así que no se puede saber quién escribe. Lo que sí se
-// comprueba es que cada documento tenga los campos y los tipos correctos. Borrar no se permite a
-// nadie porque ninguna de las dos apps borra.
+// Solo el entrenador inicia sesión. Las jugadoras eligen su nombre en la app, así que no se puede
+// saber quién responde: lo que se comprueba es que el documento sea correcto y que esté convocada.
 service cloud.firestore {
   match /databases/{database}/documents {
+    // Es entrenador quien tiene un documento con su uid en `coaches`. No basta con haber iniciado
+    // sesión: con correo y contraseña cualquiera puede crearse una cuenta.
+    function isCoach() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/coaches/$(request.auth.uid));
+    }
+
+    // Entrenadores: se añaden a mano en la consola. Cada uno puede leer solo el suyo.
+    match /coaches/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
     // Drills: la biblioteca es de solo lectura. Los carga el script de functions/seed, que usa el SDK
     // de administrador y no pasa por las reglas.
     match /drills/{drillId} {
@@ -21,7 +34,7 @@ service cloud.firestore {
       allow write: if false;
     }
 
-    // Entrenamientos: los crea y edita la web del entrenador.
+    // Entrenamientos: los crea y edita el entrenador en la web.
     match /trainings/{trainingId} {
       function validTraining(data) {
         return data.keys().hasAll(['title', 'date', 'place', 'drillIds', 'calledIds', 'createdAt', 'updatedAt'])
@@ -37,7 +50,7 @@ service cloud.firestore {
       }
 
       allow read: if true;
-      allow create, update: if validTraining(request.resource.data);
+      allow create, update: if isCoach() && validTraining(request.resource.data);
 
       // Respuestas: una por jugadora (el id del documento es el de la jugadora) y solo si está convocada.
       match /responses/{playerId} {
@@ -50,6 +63,24 @@ service cloud.firestore {
       }
     }
 
+    // Partidos: el calendario de competición. Todas lo ven y lo cambia el entrenador.
+    // La fecha y la hora son texto porque la hora puede no saberse todavía.
+    match /matches/{matchId} {
+      function validMatch(data) {
+        return data.keys().hasAll(['date', 'opponent', 'home'])
+          && data.keys().hasOnly(['date', 'opponent', 'home', 'time', 'place'])
+          && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && data.opponent is string && data.opponent.size() > 0 && data.opponent.size() <= 80
+          && data.home is bool
+          && (!('time' in data) || (data.time is string && data.time.matches('^[0-9]{2}:[0-9]{2}$')))
+          && (!('place' in data) || (data.place is string && data.place.size() <= 80));
+      }
+
+      allow read: if true;
+      allow create, update: if isCoach() && validMatch(request.resource.data);
+      allow delete: if isCoach();
+    }
+
     // Dispositivos: el id es el token de FCM. Cada app guarda el suyo, pero nadie puede leerlos
     // ni listarlos. Las funciones sí los leen, porque el SDK de administrador no pasa por las reglas.
     match /devices/{token} {
@@ -57,8 +88,9 @@ service cloud.firestore {
       allow create, update: if request.resource.data.keys().hasAll(['platform', 'role', 'playerId', 'updatedAt'])
         && request.resource.data.keys().hasOnly(['platform', 'role', 'playerId', 'updatedAt'])
         && request.resource.data.platform in ['web', 'android']
-        && request.resource.data.role in ['coach', 'player']
-        && (request.resource.data.playerId == null || request.resource.data.playerId is string)
+        // El móvil de una jugadora se registra sin sesión; el navegador del entrenador, con la suya
+        && ((request.resource.data.role == 'player' && request.resource.data.playerId is string)
+          || (request.resource.data.role == 'coach' && request.resource.data.playerId == null && isCoach()))
         && request.resource.data.updatedAt is timestamp;
     }
   }

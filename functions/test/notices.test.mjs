@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { test } from 'node:test';
 import { Timestamp } from 'firebase-admin/firestore';
+import { matchDocuments, trainingDocuments } from '../seed/calendar.mjs';
 import { answerChanged, changedFields, formatDate, responseNotice, tokensFor, trainingNotices } from '../lib/notices.js';
 
 const at = (iso) => Timestamp.fromDate(new Date(iso));
@@ -48,6 +49,14 @@ test('al crear: convocatoria a las jugadoras y aviso al entrenador', () => {
       body: 'Tue, Dec 22, 7:00 PM · Echternach gym. Players called up: 2',
     },
   ]);
+});
+
+test('un entrenamiento sin convocadas es un borrador: no avisa hasta que se convoca a alguien', () => {
+  const draft = { ...training, drillIds: [], calledIds: [] };
+  assert.deepEqual(trainingNotices(undefined, draft), []);
+  const [added] = trainingNotices(draft, training);
+  assert.deepEqual(added.to, ['p1', 'p2']);
+  assert.equal(added.title, "You're called up: Serve day");
 });
 
 test('al editar: las nuevas reciben la convocatoria y las que ya estaban, el cambio', () => {
@@ -103,4 +112,16 @@ test('el fichero de jugadoras tiene 12, sin ids ni números repetidos', async ()
   assert.equal(new Set(players.map((p) => p.playerId)).size, 12);
   assert.equal(new Set(players.map((p) => p.number)).size, 12);
   for (const p of players) assert.deepEqual(Object.keys(p), ['playerId', 'name', 'number']);
+});
+
+test('el calendario tiene 4 partidos en sábado y 16 entrenamientos a su hora de Luxemburgo', async () => {
+  const calendar = JSON.parse(await readFile(new URL('../seed/calendar.json', import.meta.url), 'utf-8'));
+  const matches = matchDocuments(calendar);
+  assert.equal(matches.length, 4);
+  for (const { data } of matches) assert.equal(new Date(data.date).getUTCDay(), 6);
+
+  const trainings = trainingDocuments(calendar);
+  assert.equal(trainings.length, 16);
+  const times = new Set(trainings.map(({ data }) => formatDate(Timestamp.fromDate(data.date)).replace(/, .*, /, ' ')));
+  assert.deepEqual([...times], ['Tue 7:30 PM', 'Thu 6:00 PM']);
 });

@@ -51,11 +51,14 @@ const training = {
 };
 const ref = db.doc('trainings/t1');
 
-test('el script copia los drills reales y carga las 12 jugadoras', async () => {
+test('el script copia los drills y carga las jugadoras, el calendario y el entrenador', async () => {
   execFileSync('node', [fileURLToPath(new URL('../../seed/load-data.mjs', import.meta.url)), PROJECT]);
   assert.ok((await db.collection('drills').get()).size > 0);
   assert.equal((await db.collection('players').get()).size, 12);
   assert.deepEqual((await db.doc('players/player-02').get()).data(), { name: 'Mia Laurent', number: 3 });
+  assert.equal((await db.collection('matches').get()).size, 4);
+  assert.equal((await db.collection('trainings').get()).size, 16);
+  assert.equal((await db.collection('coaches').get()).size, 1);
 });
 
 test('crear un entrenamiento avisa a las convocadas y al entrenador, y borra el token caducado', async () => {

@@ -6,9 +6,9 @@ import type { Training, TrainingResponse } from './models.js';
 import { answerChanged, responseNotice, tokensFor, trainingNotices } from './notices.js';
 import { loadDevices, sendNotices } from './send.js';
 
-// Estas funciones solo se ejecutan en local. Sin el emulador de Firestore leerían y escribirían en la
-// base de datos real, así que se paran aquí. Por lo mismo, tampoco se pueden desplegar.
-if (!process.env.FIRESTORE_EMULATOR_HOST) {
+// En local, sin el emulador de Firestore, leerían y escribirían en la base de datos real: se paran aquí.
+// Desplegadas en Firebase, FUNCTIONS_EMULATOR no existe y trabajan con la real, que es lo normal.
+if (process.env.FUNCTIONS_EMULATOR === 'true' && !process.env.FIRESTORE_EMULATOR_HOST) {
   throw new Error('The Firestore emulator is not running. Start everything with: npm run demo');
 }
 

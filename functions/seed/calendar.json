@@ -1,0 +1,17 @@
+{
+  "matches": [
+    { "date": "2027-01-16", "opponent": "Escher VBC 1", "home": false },
+    { "date": "2027-01-23", "opponent": "Stroossen 2", "home": true },
+    { "date": "2027-02-20", "opponent": "Diekirch 2", "home": false },
+    { "date": "2027-02-27", "opponent": "Bissen 2", "home": true }
+  ],
+  "trainings": {
+    "place": "Lycée",
+    "from": "2027-01-01",
+    "to": "2027-02-28",
+    "weekly": [
+      { "weekday": 2, "title": "Tuesday training", "start": "19:30" },
+      { "weekday": 4, "title": "Thursday training", "start": "18:00" }
+    ]
+  }
+}

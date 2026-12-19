@@ -10,6 +10,8 @@ type PlayerContextValue = {
   player: Player | null;
   choosePlayer: (player: Player) => void;
   pushStatus: PushStatus;
+  /** Cuántos avisos han llegado con la app abierta: al cambiar, las pantallas vuelven a leer los datos. */
+  noticeCount: number;
   retryPush: () => void;
 };
 
@@ -17,6 +19,7 @@ export const PlayerContext = createContext<PlayerContextValue>({
   player: null,
   choosePlayer: () => {},
   pushStatus: 'pending',
+  noticeCount: 0,
   retryPush: () => {},
 });
 

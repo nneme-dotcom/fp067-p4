@@ -28,7 +28,7 @@ const TRAINING_MS = 3 * 60 * 60 * 1000;
 type Row = { training: Training; answer: Answer | null };
 
 export default function TrainingsScreen({ navigation }: Props) {
-  const { player } = usePlayer();
+  const { player, noticeCount } = usePlayer();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -55,11 +55,12 @@ export default function TrainingsScreen({ navigation }: Props) {
     setLoading(true);
   }, [playerId]);
 
-  // Se lee cada vez que se vuelve a esta pantalla: así se ve la respuesta que se acaba de dar.
+  // Se lee cada vez que se vuelve a esta pantalla (así se ve la respuesta que se acaba de dar)
+  // y cuando llega un aviso con la app abierta.
   useFocusEffect(
     useCallback(() => {
       load();
-    }, [load]),
+    }, [load, noticeCount]),
   );
 
   async function refresh() {

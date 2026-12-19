@@ -97,6 +97,7 @@ export default function App() {
   const [pushStatus, setPushStatus] = useState<PushStatus>('pending');
   // Aviso recibido con la app abierta.
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [noticeCount, setNoticeCount] = useState(0);
 
   // Al abrir la app se recupera la jugadora guardada. Si falla la lectura, se vuelve a preguntar.
   useEffect(() => {
@@ -144,6 +145,7 @@ export default function App() {
       const trainingId = message.data?.trainingId;
       if (typeof trainingId !== 'string') return;
       setNotice({ title: message.notification?.title ?? 'VBE Eagles', body: message.notification?.body ?? '', trainingId });
+      setNoticeCount((count) => count + 1);
     });
     // APP EN SEGUNDO PLANO: se ha tocado la notificación y la app vuelve a primer plano.
     const stopOpened = onNotificationOpenedApp(getMessaging(), openFromMessage);
@@ -172,7 +174,7 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
-      <PlayerContext.Provider value={{ player, choosePlayer, pushStatus, retryPush: registerPush }}>
+      <PlayerContext.Provider value={{ player, choosePlayer, pushStatus, noticeCount, retryPush: registerPush }}>
         <NavigationContainer
           ref={navigationRef}
           onReady={handleNavigationReady}

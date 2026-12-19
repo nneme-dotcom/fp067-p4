@@ -22,7 +22,7 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Training'>;
 
 export default function TrainingScreen({ route, navigation }: Props) {
   const { id, openedAt } = route.params;
-  const { player } = usePlayer();
+  const { player, noticeCount } = usePlayer();
   const playerId = player?.id;
 
   const [training, setTraining] = useState<Training | null>(null);
@@ -53,11 +53,15 @@ export default function TrainingScreen({ route, navigation }: Props) {
     setLoading(false);
   }, [id, playerId]);
 
-  // Se lee al abrir la pantalla y otra vez si se abre desde un aviso (openedAt cambia).
+  // Al abrir la pantalla, también desde un aviso (openedAt cambia), se enseña la rueda de carga.
   useEffect(() => {
     setLoading(true);
-    load();
   }, [load, openedAt]);
+
+  // Se lee al abrirla y también si llega un aviso mientras está abierta: en ese caso, sin rueda de carga.
+  useEffect(() => {
+    load();
+  }, [load, openedAt, noticeCount]);
 
   async function refresh() {
     setRefreshing(true);

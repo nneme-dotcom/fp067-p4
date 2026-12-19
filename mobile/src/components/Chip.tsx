@@ -1,7 +1,7 @@
 // Etiqueta redondeada. Si recibe onPress es un filtro que se puede activar y desactivar.
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { colors, fonts, sizes } from '../theme';
+import { fonts, makeStyles, sizes, useColors } from '../theme';
 import { feedback } from './feedback';
 
 type Props = {
@@ -12,9 +12,11 @@ type Props = {
 };
 
 export default function Chip({ label, icon, selected, onPress }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const content = (
     <>
-      {icon ? <Ionicons name={icon} size={14} color={selected ? colors.onLime : colors.lime} /> : null}
+      {icon ? <Ionicons name={icon} size={14} color={selected ? colors.onLime : colors.accent} /> : null}
       <Text style={[styles.text, selected && styles.textSelected]}>{label}</Text>
     </>
   );
@@ -35,7 +37,7 @@ export default function Chip({ label, icon, selected, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   chip: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -47,7 +49,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
   },
-  chipSelected: { backgroundColor: colors.lime, borderColor: colors.lime },
+  chipSelected: { backgroundColor: colors.lime, borderColor: colors.accent },
   text: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.text },
   textSelected: { color: colors.onLime },
-});
+}));

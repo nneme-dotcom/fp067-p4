@@ -2,9 +2,10 @@
 // Parpadean despacio para que se note que la app está trabajando.
 import { useEffect, useRef } from 'react';
 import { Animated, Platform, StyleSheet, View } from 'react-native';
-import { colors } from '../theme';
+import { makeStyles } from '../theme';
 
 export default function Skeleton({ cards = 5 }: { cards?: number }) {
+  const styles = useStyles();
   const pulse = useRef(new Animated.Value(0.5)).current;
 
   useEffect(() => {
@@ -34,9 +35,9 @@ export default function Skeleton({ cards = 5 }: { cards?: number }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   card: { flexDirection: 'row', gap: 12, padding: 12, borderRadius: 10, backgroundColor: colors.surfaceAlt },
   thumb: { width: 104, aspectRatio: 16 / 9, borderRadius: 6, backgroundColor: colors.border },
   lines: { flex: 1, gap: 8, justifyContent: 'center' },
   line: { height: 12, borderRadius: 4, backgroundColor: colors.border },
-});
+}));

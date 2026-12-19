@@ -16,11 +16,13 @@ import AnswerTag from '../components/AnswerTag';
 import DrillCard from '../components/DrillCard';
 import Message from '../components/Message';
 import { feedback } from '../components/feedback';
-import { colors, fonts, MAX_WIDTH, sizes } from '../theme';
+import { fonts, makeStyles, MAX_WIDTH, sizes, useColors } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Training'>;
 
 export default function TrainingScreen({ route, navigation }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { id, openedAt } = route.params;
   const { player, noticeCount } = usePlayer();
   const playerId = player?.id;
@@ -97,7 +99,7 @@ export default function TrainingScreen({ route, navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.lime} size="large" />
+        <ActivityIndicator color={colors.accent} size="large" />
       </View>
     );
   }
@@ -124,7 +126,7 @@ export default function TrainingScreen({ route, navigation }: Props) {
     <View style={styles.screen}>
       <ScrollView
         contentContainerStyle={styles.content}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.lime} colors={[colors.lime]} />}
+        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
       >
         <Text style={styles.title} accessibilityRole="header">
           {training.title}
@@ -177,9 +179,11 @@ export default function TrainingScreen({ route, navigation }: Props) {
 
 // Un dato del entrenamiento con su icono.
 function Fact({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.fact}>
-      <Ionicons name={icon} size={18} color={colors.lime} />
+      <Ionicons name={icon} size={18} color={colors.accent} />
       <Text style={styles.factText}>{text}</Text>
     </View>
   );
@@ -189,7 +193,9 @@ type AnswerButtonProps = { text: string; selected: boolean; saving: boolean; dis
 
 // Botón de respuesta: relleno en lima si es la respuesta actual, solo con borde si no.
 function AnswerButton({ text, selected, saving, disabled, onPress }: AnswerButtonProps) {
-  const color = selected ? colors.onLime : colors.lime;
+  const styles = useStyles();
+  const colors = useColors();
+  const color = selected ? colors.onLime : colors.accent;
   return (
     <Pressable
       onPress={onPress}
@@ -203,16 +209,16 @@ function AnswerButton({ text, selected, saving, disabled, onPress }: AnswerButto
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background },
   content: { padding: 16, gap: 14, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
-  title: { fontFamily: fonts.title, fontSize: sizes.title, lineHeight: sizes.title + 2, letterSpacing: 1, color: colors.lime },
+  title: { fontFamily: fonts.title, fontSize: sizes.title, lineHeight: sizes.title + 2, letterSpacing: 1, color: colors.accent },
   facts: { gap: 8 },
   fact: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   factText: { flex: 1, fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   notes: { gap: 6, padding: 14, backgroundColor: colors.limeSoft, borderRadius: 10 },
-  notesLabel: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.lime },
+  notesLabel: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.accent },
   text: { fontFamily: fonts.text, fontSize: sizes.body, lineHeight: 24, color: colors.text },
   muted: { fontFamily: fonts.text, fontSize: sizes.body, color: colors.muted },
   sectionTitle: { fontFamily: fonts.title, fontSize: sizes.section, letterSpacing: 1, color: colors.text, marginTop: 8 },
@@ -225,9 +231,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: colors.lime,
+    borderColor: colors.accent,
     borderRadius: 10,
   },
   buttonSelected: { backgroundColor: colors.lime },
   buttonText: { fontFamily: fonts.bold, fontSize: sizes.body },
-});
+}));

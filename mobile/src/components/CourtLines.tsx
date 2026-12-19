@@ -1,10 +1,11 @@
-// Dibujo de fondo: las líneas de una pista de voleibol vista desde arriba, en lima muy suave.
+// Dibujo de fondo: las líneas de una pista de voleibol vista desde arriba, en un tono muy suave.
 // Es solo decoración (no se puede pulsar y los lectores de pantalla lo ignoran).
 // Está hecho con Views y bordes, sin librerías de dibujo.
 import { StyleSheet, View } from 'react-native';
-import { colors } from '../theme';
+import { makeStyles } from '../theme';
 
 export default function CourtLines() {
+  const styles = useStyles();
   return (
     <View style={styles.wrap} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={styles.court}>
@@ -18,9 +19,7 @@ export default function CourtLines() {
   );
 }
 
-const LINE = 'rgba(205, 220, 57, 0.18)';
-
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   wrap: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, overflow: 'hidden', alignItems: 'flex-end', justifyContent: 'center' },
   // Pista de 18 x 9 m (proporción 2:1), girada para que asome por la derecha.
   court: {
@@ -28,9 +27,9 @@ const styles = StyleSheet.create({
     aspectRatio: 2,
     marginRight: -90,
     borderWidth: 2,
-    borderColor: LINE,
+    borderColor: colors.courtLine,
     transform: [{ rotate: '-12deg' }],
   },
-  attack: { position: 'absolute', top: 0, bottom: 0, borderLeftWidth: 1, borderColor: LINE },
+  attack: { position: 'absolute', top: 0, bottom: 0, borderLeftWidth: 1, borderColor: colors.courtLine },
   net: { position: 'absolute', top: -6, bottom: -6, left: '50%', borderLeftWidth: 3, borderColor: colors.limeSoft },
-});
+}));

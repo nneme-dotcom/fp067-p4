@@ -2,11 +2,13 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { feedback } from './feedback';
-import { colors, fonts, sizes } from '../theme';
+import { fonts, makeStyles, sizes, useColors } from '../theme';
 
 type Props = { icon: keyof typeof Ionicons.glyphMap; text: string; action?: string; onPress?: () => void };
 
 export default function Message({ icon, text, action, onPress }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={styles.box}>
       <Ionicons name={icon} size={32} color={colors.muted} />
@@ -20,9 +22,9 @@ export default function Message({ icon, text, action, onPress }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   box: { alignItems: 'center', gap: 12, paddingVertical: 32, paddingHorizontal: 24 },
   text: { fontFamily: fonts.text, fontSize: sizes.body, lineHeight: 22, color: colors.muted, textAlign: 'center' },
   button: { backgroundColor: colors.lime, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16 },
   buttonText: { fontFamily: fonts.bold, fontSize: sizes.body, color: colors.onLime },
-});
+}));

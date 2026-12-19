@@ -9,9 +9,11 @@ import { usePlayer } from '../PlayerContext';
 import { feedback } from './feedback';
 import Message from './Message';
 import Skeleton from './Skeleton';
-import { colors, fonts, MAX_WIDTH, sizes } from '../theme';
+import { fonts, makeStyles, MAX_WIDTH, sizes, useColors } from '../theme';
 
 export default function PlayerList({ onChosen }: { onChosen?: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { player: current, choosePlayer } = usePlayer();
   const [players, setPlayers] = useState<Player[]>([]);
   const [loading, setLoading] = useState(true);
@@ -64,7 +66,7 @@ export default function PlayerList({ onChosen }: { onChosen?: () => void }) {
           >
             <Text style={styles.number}>{item.number}</Text>
             <Text style={styles.name}>{item.name}</Text>
-            {selected ? <Ionicons name="checkmark-circle" size={22} color={colors.lime} /> : null}
+            {selected ? <Ionicons name="checkmark-circle" size={22} color={colors.accent} /> : null}
           </Pressable>
         );
       }}
@@ -81,7 +83,7 @@ export default function PlayerList({ onChosen }: { onChosen?: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, gap: 10, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   header: { gap: 8, marginBottom: 10 },
@@ -98,7 +100,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderRadius: 10,
   },
-  cardSelected: { borderColor: colors.lime },
-  number: { width: 44, fontFamily: fonts.title, fontSize: 34, lineHeight: 38, color: colors.lime },
+  cardSelected: { borderColor: colors.accent },
+  number: { width: 44, fontFamily: fonts.title, fontSize: 34, lineHeight: 38, color: colors.accent },
   name: { flex: 1, fontFamily: fonts.bold, fontSize: 16, color: colors.text },
-});
+}));

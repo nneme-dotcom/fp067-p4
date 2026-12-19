@@ -7,6 +7,8 @@ export type RootStackParamList = {
   ChoosePlayer: undefined;
   /** Un entrenamiento. `openedAt` cambia cada vez que se abre desde un aviso, para volver a leerlo. */
   Training: { id: string; openedAt?: number };
+  /** Calendario de partidos. */
+  Calendar: undefined;
   /** Biblioteca de drills. */
   Drills: undefined;
   /** Un drill. */

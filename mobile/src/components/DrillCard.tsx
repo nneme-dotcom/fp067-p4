@@ -3,11 +3,13 @@ import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Drill } from '../models/drill';
 import { feedback } from './feedback';
-import { colors, fonts, groupColors, sizes } from '../theme';
+import { fonts, groupColors, makeStyles, sizes, useColors } from '../theme';
 
 // Franja del color de su tipo, miniatura con el número de jugadores
 // (como un dorsal), nombre, objetivo y etiquetas de pista y fundamento.
 export default function DrillCard({ drill, onPress }: { drill: Drill; onPress: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   const stripe = drill.group ? groupColors[drill.group] : colors.border;
   return (
     <Pressable
@@ -39,7 +41,7 @@ export default function DrillCard({ drill, onPress }: { drill: Drill; onPress: (
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   card: {
     flexDirection: 'row',
     gap: 12,
@@ -69,4 +71,4 @@ const styles = StyleSheet.create({
   name: { fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   objective: { fontFamily: fonts.text, fontSize: sizes.small, lineHeight: 20, color: colors.text },
   cardTag: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.muted, marginTop: 2 },
-});
+}));

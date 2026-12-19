@@ -17,7 +17,7 @@ import Message from '../components/Message';
 import PlayerList from '../components/PlayerList';
 import Skeleton from '../components/Skeleton';
 import { feedback } from '../components/feedback';
-import { colors, fonts, MAX_WIDTH, sizes } from '../theme';
+import { fonts, makeStyles, MAX_WIDTH, sizes, useColors } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Trainings'>;
 
@@ -28,6 +28,8 @@ const TRAINING_MS = 3 * 60 * 60 * 1000;
 type Row = { training: Training; answer: Answer | null };
 
 export default function TrainingsScreen({ navigation }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { player, noticeCount } = usePlayer();
   const [rows, setRows] = useState<Row[]>([]);
   const [loading, setLoading] = useState(true);
@@ -98,7 +100,7 @@ export default function TrainingsScreen({ navigation }: Props) {
       sections={loading || error ? [] : sections}
       keyExtractor={(row) => row.training.id}
       stickySectionHeadersEnabled={false}
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.lime} colors={[colors.lime]} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
       ListHeaderComponent={
         <View style={styles.header}>
           <View style={styles.hero}>
@@ -116,11 +118,10 @@ export default function TrainingsScreen({ navigation }: Props) {
             </View>
           </View>
           <PushNotice />
-          <Pressable onPress={() => navigation.navigate('Drills')} accessibilityRole="button" style={(s) => [styles.library, feedback(s)]}>
-            <Ionicons name="book-outline" size={20} color={colors.lime} />
-            <Text style={styles.libraryText}>Drill library</Text>
-            <Ionicons name="chevron-forward" size={20} color={colors.muted} />
-          </Pressable>
+          <View style={styles.links}>
+            <LinkButton icon="trophy-outline" text="Match calendar" onPress={() => navigation.navigate('Calendar')} />
+            <LinkButton icon="book-outline" text="Drill library" onPress={() => navigation.navigate('Drills')} />
+          </View>
         </View>
       }
       renderSectionHeader={({ section }) => (
@@ -142,8 +143,21 @@ export default function TrainingsScreen({ navigation }: Props) {
   );
 }
 
+// Acceso a otra parte de la app: el calendario o la biblioteca.
+function LinkButton({ icon, text, onPress }: { icon: keyof typeof Ionicons.glyphMap; text: string; onPress: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
+  return (
+    <Pressable onPress={onPress} accessibilityRole="button" style={(s) => [styles.linkButton, feedback(s)]}>
+      <Ionicons name={icon} size={20} color={colors.accent} />
+      <Text style={styles.linkButtonText}>{text}</Text>
+    </Pressable>
+  );
+}
+
 // Aviso de que las notificaciones no funcionan, con lo que se puede hacer. Si todo va bien, no se pinta nada.
 function PushNotice() {
+  const styles = useStyles();
   const { pushStatus, retryPush } = usePlayer();
   if (pushStatus !== 'denied' && pushStatus !== 'error') return null;
   const denied = pushStatus === 'denied';
@@ -170,6 +184,8 @@ function PushNotice() {
 
 // Tarjeta de un entrenamiento: día y hora, título, lugar y la respuesta de la jugadora.
 function TrainingCard({ row, onPress }: { row: Row; onPress: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   const { training, answer } = row;
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={(s) => [styles.card, feedback(s)]}>
@@ -186,7 +202,7 @@ function TrainingCard({ row, onPress }: { row: Row; onPress: () => void }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingTop: 0, gap: 12, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   header: { gap: 12 },
@@ -195,17 +211,19 @@ const styles = StyleSheet.create({
   playerRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 12 },
   playerName: { fontFamily: fonts.bold, fontSize: sizes.body, color: colors.text },
   change: { paddingVertical: 4, borderRadius: 6 },
-  link: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.lime },
-  library: {
+  link: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.accent },
+  links: { flexDirection: 'row', gap: 12 },
+  linkButton: {
+    flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 10,
+    gap: 8,
     padding: 14,
     borderColor: colors.border,
     borderWidth: 1,
     borderRadius: 10,
   },
-  libraryText: { flex: 1, fontFamily: fonts.bold, fontSize: sizes.body, color: colors.text },
+  linkButtonText: { flex: 1, fontFamily: fonts.bold, fontSize: sizes.body, color: colors.text },
   push: { gap: 10, padding: 14, backgroundColor: colors.limeSoft, borderRadius: 10 },
   pushText: { fontFamily: fonts.text, fontSize: sizes.small, lineHeight: 20, color: colors.text },
   pushButtons: { flexDirection: 'row', gap: 20 },
@@ -221,7 +239,7 @@ const styles = StyleSheet.create({
     borderRadius: 10,
   },
   cardText: { flex: 1, gap: 4 },
-  date: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.lime },
+  date: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.accent },
   cardTitle: { fontFamily: fonts.bold, fontSize: 17, color: colors.text },
   place: { fontFamily: fonts.text, fontSize: sizes.small, color: colors.muted, marginBottom: 4 },
-});
+}));

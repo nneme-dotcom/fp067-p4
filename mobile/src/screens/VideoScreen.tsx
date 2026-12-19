@@ -12,7 +12,7 @@ import { RootStackParamList } from '../navigation/types';
 import { Drill } from '../models/drill';
 import { useDrill } from '../hooks/useDrill';
 import { feedback } from '../components/feedback';
-import { colors, fonts, MAX_WIDTH, sizes } from '../theme';
+import { fonts, makeStyles, MAX_WIDTH, sizes, useColors } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Video'>;
 
@@ -31,6 +31,8 @@ function clock(seconds: number) {
 
 // La pantalla carga el drill por su id y, cuando lo tiene, monta el reproductor.
 export default function VideoScreen({ route, navigation }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { drill, loading, error } = useDrill(route.params.id);
 
   // El nombre del drill en la pestaña del navegador.
@@ -41,7 +43,7 @@ export default function VideoScreen({ route, navigation }: Props) {
   if (loading) {
     return (
       <View style={[styles.screen, styles.center]}>
-        <ActivityIndicator color={colors.lime} size="large" />
+        <ActivityIndicator color={colors.accent} size="large" />
       </View>
     );
   }
@@ -61,6 +63,8 @@ export default function VideoScreen({ route, navigation }: Props) {
 }
 
 function VideoPlayer({ drill, videoUrl }: { drill: Drill; videoUrl: string }) {
+  const styles = useStyles();
+  const colors = useColors();
   const view = useRef<VideoView>(null);
   // La barra de progreso, para medir dónde está en la pantalla.
   const bar = useRef<ComponentRef<typeof View>>(null);
@@ -196,9 +200,11 @@ type Icon = keyof typeof Ionicons.glyphMap;
 
 // Botón redondo con contorno lima (−5 s y +5 s).
 function RoundButton({ icon, label, text, onPress }: { icon: Icon; label: string; text: string; onPress: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} style={(s) => [styles.roundButton, feedback(s)]}>
-      <Ionicons name={icon} size={18} color={colors.lime} />
+      <Ionicons name={icon} size={18} color={colors.accent} />
       <Text style={styles.roundText}>{text}</Text>
     </Pressable>
   );
@@ -206,6 +212,8 @@ function RoundButton({ icon, label, text, onPress }: { icon: Icon; label: string
 
 // Botón discreto: icono y texto, sin fondo (Restart, Mute y Fullscreen).
 function TextButton({ icon, text, onPress }: { icon: Icon; text: string; onPress: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={text} style={(s) => [styles.textButton, feedback(s)]}>
       <Ionicons name={icon} size={18} color={colors.muted} />
@@ -214,11 +222,11 @@ function TextButton({ icon, text, onPress }: { icon: Icon; text: string; onPress
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { alignItems: 'center', justifyContent: 'center', gap: 12, padding: 24 },
   content: { padding: 16, gap: 14, alignItems: 'center' },
-  title: { fontFamily: fonts.title, fontSize: sizes.title, lineHeight: sizes.title + 2, letterSpacing: 1, color: colors.lime },
+  title: { fontFamily: fonts.title, fontSize: sizes.title, lineHeight: sizes.title + 2, letterSpacing: 1, color: colors.accent },
   muted: { fontFamily: fonts.text, fontSize: sizes.body, color: colors.muted },
   player: { aspectRatio: 16 / 9, borderRadius: 10, overflow: 'hidden', backgroundColor: colors.surfaceAlt },
   video: { width: '100%', height: '100%' },
@@ -227,7 +235,7 @@ const styles = StyleSheet.create({
   // La zona que se toca es más alta que la barra que se ve, para acertar con el dedo.
   bar: { paddingVertical: 8, justifyContent: 'center' },
   barTrack: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
-  barFill: { height: '100%', backgroundColor: colors.lime },
+  barFill: { height: '100%', backgroundColor: colors.accent },
   times: { flexDirection: 'row', justifyContent: 'space-between' },
   time: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.muted },
   mainControls: { flexDirection: 'row', alignItems: 'center', gap: 20 },
@@ -237,13 +245,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 4,
     borderWidth: 2,
-    borderColor: colors.lime,
+    borderColor: colors.accent,
     borderRadius: 999,
     paddingVertical: 10,
     paddingHorizontal: 14,
   },
-  roundText: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.lime },
+  roundText: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.accent },
   extraControls: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: 8 },
   textButton: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8 },
   textButtonText: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.muted },
-});
+}));

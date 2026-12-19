@@ -23,7 +23,7 @@ import DrillCard from '../components/DrillCard';
 import FadeIn from '../components/FadeIn';
 import Skeleton from '../components/Skeleton';
 import { feedback } from '../components/feedback';
-import { colors, fonts, groupColors, groupOrder, MAX_WIDTH, MAX_WIDTH_WIDE, sizes, WIDE } from '../theme';
+import { fonts, groupColors, groupOrder, makeStyles, MAX_WIDTH, MAX_WIDTH_WIDE, sizes, useColors, WIDE } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Drills'>;
 
@@ -53,6 +53,8 @@ function chunk<T>(items: T[], size: number): T[][] {
 }
 
 export default function DrillsScreen({ navigation }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const [drills, setDrills] = useState<Drill[]>([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -164,7 +166,7 @@ export default function DrillsScreen({ navigation }: Props) {
 
       {filtering ? (
         <Pressable onPress={() => setFilters(NO_FILTERS)} accessibilityRole="button" style={(s) => [styles.clear, feedback(s)]}>
-          <Ionicons name="close" size={16} color={colors.lime} />
+          <Ionicons name="close" size={16} color={colors.accent} />
           <Text style={styles.clearText}>Clear filters</Text>
         </Pressable>
       ) : null}
@@ -190,7 +192,7 @@ export default function DrillsScreen({ navigation }: Props) {
       stickySectionHeadersEnabled={false}
       ListHeaderComponent={header}
       // Deslizar hacia abajo para volver a leer los drills (en el móvil)
-      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.lime} colors={[colors.lime]} />}
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={colors.accent} colors={[colors.accent]} />}
       renderSectionHeader={({ section }) => (
         <View style={styles.sectionHeader}>
           <View style={[styles.dot, { backgroundColor: section.color }]} />
@@ -233,6 +235,7 @@ export default function DrillsScreen({ navigation }: Props) {
 
 // Una fila de filtros con su título y los chips deslizables.
 function FilterRow({ label, children }: { label: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.filterRow}>
       <Text style={styles.filterLabel}>{label}</Text>
@@ -243,7 +246,7 @@ function FilterRow({ label, children }: { label: string; children: React.ReactNo
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, paddingTop: 0, gap: 12, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   hero: { marginHorizontal: -16, paddingHorizontal: 16, paddingTop: 20, paddingBottom: 20, overflow: 'hidden' },
@@ -265,7 +268,7 @@ const styles = StyleSheet.create({
   filterLabel: { width: 72, fontFamily: fonts.bold, fontSize: sizes.small, letterSpacing: 1, textTransform: 'uppercase', color: colors.muted },
   filterChips: { gap: 8, paddingRight: 16 },
   clear: { flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', paddingVertical: 6, borderRadius: 6 },
-  clearText: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.lime },
+  clearText: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.accent },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 16 },
   dot: { width: 10, height: 10, borderRadius: 5 },
   sectionTitle: { fontFamily: fonts.title, fontSize: sizes.section, letterSpacing: 1, color: colors.text },
@@ -276,4 +279,4 @@ const styles = StyleSheet.create({
   emptyText: { fontFamily: fonts.text, fontSize: sizes.body, color: colors.muted, textAlign: 'center' },
   retry: { flexDirection: 'row', alignItems: 'center', gap: 6, backgroundColor: colors.lime, borderRadius: 8, paddingVertical: 10, paddingHorizontal: 16 },
   retryText: { fontFamily: fonts.bold, color: colors.onLime },
-});
+}));

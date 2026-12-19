@@ -2,7 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, AppState, PermissionsAndroid, Platform, Pressable, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { createNavigationContainerRef, DarkTheme, LinkingOptions, NavigationContainer } from '@react-navigation/native';
+import { createNavigationContainerRef, DarkTheme, DefaultTheme, LinkingOptions, NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 import {
@@ -25,6 +25,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import TrainingsScreen from './src/screens/TrainingsScreen';
 import TrainingScreen from './src/screens/TrainingScreen';
 import ChoosePlayerScreen from './src/screens/ChoosePlayerScreen';
+import CalendarScreen from './src/screens/CalendarScreen';
 import DrillsScreen from './src/screens/DrillsScreen';
 import DetailScreen from './src/screens/DetailScreen';
 import VideoScreen from './src/screens/VideoScreen';
@@ -35,7 +36,8 @@ import { saveDevice } from './src/services/devices';
 import { PlayerContext, PushStatus } from './src/PlayerContext';
 import NoticeBanner, { Notice } from './src/components/NoticeBanner';
 import { feedback } from './src/components/feedback';
-import { colors, fonts } from './src/theme';
+import { useThemeChoice } from './src/hooks/useThemeChoice';
+import { fonts, ThemeContext, themes } from './src/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
@@ -80,6 +82,7 @@ const linking: LinkingOptions<RootStackParamList> = {
       Trainings: '',
       ChoosePlayer: 'player',
       Training: { path: 'training/:id', parse: { openedAt: Number } },
+      Calendar: 'calendar',
       Drills: 'drills',
       Detail: 'drill/:id',
       Video: 'drill/:id/video',
@@ -90,6 +93,9 @@ const linking: LinkingOptions<RootStackParamList> = {
 export default function App() {
   // Las fuentes de la app y la de los iconos, antes de pintar nada.
   const [fontsLoaded] = useFonts({ BebasNeue_400Regular, Inter_400Regular, Inter_700Bold, ...Ionicons.font });
+
+  const { theme, toggleTheme, themeLoaded } = useThemeChoice();
+  const colors = themes[theme];
 
   // La jugadora que usa este móvil (null = todavía no ha elegido).
   const [player, setPlayer] = useState<Player | null>(null);
@@ -178,77 +184,98 @@ export default function App() {
       .catch((error) => console.warn('Could not read the initial notification:', error));
   }
 
-  if (!fontsLoaded || !playerLoaded) {
+  if (!fontsLoaded || !playerLoaded || !themeLoaded) {
     return (
       <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.background }}>
-        <ActivityIndicator color={colors.lime} />
+        <ActivityIndicator color={colors.accent} />
       </View>
     );
   }
 
   return (
-    <SafeAreaProvider>
-      <PlayerContext.Provider value={{ player, choosePlayer, pushStatus, noticeCount, retryPush: registerPush }}>
-        <NavigationContainer
-          ref={navigationRef}
-          onReady={handleNavigationReady}
-          theme={DarkTheme}
-          linking={linking}
-          // Título de la pestaña del navegador: el nombre del drill y el del club.
-          documentTitle={{ formatter: (options) => (options?.title ? `${options.title} · VBE Eagles` : 'VBE Eagles Drills') }}
-        >
-          <StatusBar style="light" />
-          <Stack.Navigator
-            initialRouteName="Trainings"
-            screenOptions={({ navigation }) => ({
-              // Cabecera negra con el título y la flecha en lima.
-              headerStyle: { backgroundColor: colors.background },
-              headerTintColor: colors.lime,
-              headerTitleStyle: { fontFamily: fonts.title, fontSize: 24 },
-              headerShadowVisible: false,
-              animation: 'slide_from_right',
-              // Botón «Home» a la derecha para volver al inicio desde cualquier pantalla.
-              headerRight: () => (
-                <Pressable
-                  onPress={() => navigation.popToTop()}
-                  hitSlop={10}
-                  accessibilityRole="button"
-                  accessibilityLabel="Home"
-                  style={(state) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: 8, padding: 4, borderRadius: 6 }, feedback(state)]}
-                >
-                  <Ionicons name="home-outline" size={18} color={colors.lime} />
-                  <Text style={{ color: colors.lime, fontFamily: fonts.bold, fontSize: 15 }}>Home</Text>
-                </Pressable>
-              ),
-            })}
+    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+      <SafeAreaProvider>
+        <PlayerContext.Provider value={{ player, choosePlayer, pushStatus, noticeCount, retryPush: registerPush }}>
+          <NavigationContainer
+            ref={navigationRef}
+            onReady={handleNavigationReady}
+            theme={theme === 'dark' ? DarkTheme : DefaultTheme}
+            linking={linking}
+            // Título de la pestaña del navegador: el nombre del drill y el del club.
+            documentTitle={{ formatter: (options) => (options?.title ? `${options.title} · VBE Eagles` : 'VBE Eagles Drills') }}
           >
-            {/* headerTitle es el título de la cabecera; title (el nombre del drill, lo pone cada pantalla)
-                es el de la pestaña del navegador */}
-            <Stack.Screen name="Trainings" component={TrainingsScreen} options={{ headerTitle: 'VBE Eagles', headerRight: undefined }} />
-            <Stack.Screen name="ChoosePlayer" component={ChoosePlayerScreen} options={{ headerTitle: 'Player' }} />
-            {/* getId: una pantalla por entrenamiento. Si ya está abierta se reutiliza, y dos distintos nunca comparten datos */}
-            <Stack.Screen
-              name="Training"
-              component={TrainingScreen}
-              getId={({ params }) => params.id}
-              options={{ headerTitle: 'Training' }}
+            <StatusBar style={theme === 'dark' ? 'light' : 'dark'} />
+            <Stack.Navigator
+              initialRouteName="Trainings"
+              screenOptions={({ navigation }) => ({
+                // Cabecera del color del fondo, con el título y la flecha en lima.
+                headerStyle: { backgroundColor: colors.background },
+                headerTintColor: colors.accent,
+                headerTitleStyle: { fontFamily: fonts.title, fontSize: 24 },
+                headerShadowVisible: false,
+                animation: 'slide_from_right',
+                // Botón «Home» a la derecha para volver al inicio desde cualquier pantalla.
+                headerRight: () => (
+                  <Pressable
+                    onPress={() => navigation.popToTop()}
+                    hitSlop={10}
+                    accessibilityRole="button"
+                    accessibilityLabel="Home"
+                    style={(state) => [{ flexDirection: 'row', alignItems: 'center', gap: 6, marginRight: 8, padding: 4, borderRadius: 6 }, feedback(state)]}
+                  >
+                    <Ionicons name="home-outline" size={18} color={colors.accent} />
+                    <Text style={{ color: colors.accent, fontFamily: fonts.bold, fontSize: 15 }}>Home</Text>
+                  </Pressable>
+                ),
+              })}
+            >
+              {/* headerTitle es el título de la cabecera; title (el nombre del drill, lo pone cada pantalla)
+                  es el de la pestaña del navegador */}
+              <Stack.Screen
+                name="Trainings"
+                component={TrainingsScreen}
+                options={{
+                  headerTitle: 'VBE Eagles',
+                  // En el inicio, en lugar de «Home», el botón del tema.
+                  headerRight: () => (
+                    <Pressable
+                      onPress={toggleTheme}
+                      hitSlop={10}
+                      accessibilityRole="button"
+                      accessibilityLabel={theme === 'dark' ? 'Use light theme' : 'Use dark theme'}
+                      style={(state) => [{ marginRight: 8, padding: 4, borderRadius: 6 }, feedback(state)]}
+                    >
+                      <Ionicons name={theme === 'dark' ? 'sunny-outline' : 'moon-outline'} size={22} color={colors.accent} />
+                    </Pressable>
+                  ),
+                }}
+              />
+              <Stack.Screen name="ChoosePlayer" component={ChoosePlayerScreen} options={{ headerTitle: 'Player' }} />
+              {/* getId: una pantalla por entrenamiento. Si ya está abierta se reutiliza, y dos distintos nunca comparten datos */}
+              <Stack.Screen
+                name="Training"
+                component={TrainingScreen}
+                getId={({ params }) => params.id}
+                options={{ headerTitle: 'Training' }}
+              />
+              <Stack.Screen name="Calendar" component={CalendarScreen} options={{ headerTitle: 'Calendar' }} />
+              <Stack.Screen name="Drills" component={DrillsScreen} options={{ headerTitle: 'Drills' }} />
+              <Stack.Screen name="Detail" component={DetailScreen} options={{ headerTitle: 'Drill' }} />
+              <Stack.Screen name="Video" component={VideoScreen} options={{ headerTitle: 'Video' }} />
+            </Stack.Navigator>
+          </NavigationContainer>
+          {notice ? (
+            <NoticeBanner
+              notice={notice}
+              onClose={() => setNotice(null)}
+              onOpen={() => {
+                setNotice(null);
+                if (notice.trainingId) openTraining(notice.trainingId);
+              }}
             />
-            <Stack.Screen name="Drills" component={DrillsScreen} options={{ headerTitle: 'Drills' }} />
-            <Stack.Screen name="Detail" component={DetailScreen} options={{ headerTitle: 'Drill' }} />
-            <Stack.Screen name="Video" component={VideoScreen} options={{ headerTitle: 'Video' }} />
-          </Stack.Navigator>
-        </NavigationContainer>
-        {notice ? (
-          <NoticeBanner
-            notice={notice}
-            onClose={() => setNotice(null)}
-            onOpen={() => {
-              setNotice(null);
-              if (notice.trainingId) openTraining(notice.trainingId);
-            }}
-          />
-        ) : null}
-      </PlayerContext.Provider>
-    </SafeAreaProvider>
+          ) : null}
+        </PlayerContext.Provider>
+      </SafeAreaProvider>
+    </ThemeContext.Provider>
   );
 }

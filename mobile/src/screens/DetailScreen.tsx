@@ -12,7 +12,7 @@ import { useDrill } from '../hooks/useDrill';
 import Chip from '../components/Chip';
 import FadeIn from '../components/FadeIn';
 import { feedback } from '../components/feedback';
-import { colors, fonts, groupColors, MAX_WIDTH, MAX_WIDTH_WIDE, sizes, WIDE } from '../theme';
+import { fonts, groupColors, makeStyles, MAX_WIDTH, MAX_WIDTH_WIDE, sizes, useColors, WIDE } from '../theme';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
 
@@ -20,6 +20,8 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Detail'>;
 const toLines = (text?: string) => (text ?? '').split('\n').filter((line) => line.trim() !== '');
 
 export default function DetailScreen({ route, navigation }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const { id } = route.params;
   const { drill, loading, error } = useDrill(id);
   // true cuando la imagen está ampliada.
@@ -36,7 +38,7 @@ export default function DetailScreen({ route, navigation }: Props) {
   if (loading) {
     return (
       <View style={styles.center}>
-        <ActivityIndicator color={colors.lime} size="large" />
+        <ActivityIndicator color={colors.accent} size="large" />
       </View>
     );
   }
@@ -63,7 +65,7 @@ export default function DetailScreen({ route, navigation }: Props) {
           <Pressable onPress={() => setZoomed(true)} accessibilityRole="button" accessibilityLabel={`Enlarge the court diagram of ${drill.name}`} style={(s) => feedback(s)}>
             <Image source={{ uri: drill.image }} style={styles.image} resizeMode="cover" />
             <View style={styles.expand} pointerEvents="none">
-              <Ionicons name="expand" size={18} color={colors.text} />
+              <Ionicons name="expand" size={18} color="#ffffff" />
             </View>
           </Pressable>
           {/* Botón de play en el centro de la imagen: abre el vídeo */}
@@ -109,7 +111,7 @@ export default function DetailScreen({ route, navigation }: Props) {
           <View style={styles.cueCard}>
             {toLines(drill.cues).map((line, i) => (
               <View key={i} style={styles.listRow}>
-                <Ionicons name="checkmark-circle" size={20} color={colors.lime} />
+                <Ionicons name="checkmark-circle" size={20} color={colors.accent} />
                 <Text style={[styles.text, styles.flex]}>{line}</Text>
               </View>
             ))}
@@ -192,6 +194,7 @@ export default function DetailScreen({ route, navigation }: Props) {
 
 // Etiquetas del tipo de drill y del fundamento, bajo el título.
 function Tags({ drill }: { drill: Drill }) {
+  const styles = useStyles();
   if (!drill.group && !drill.focus) return null;
   return (
     <View style={styles.tags}>
@@ -208,6 +211,8 @@ function Tags({ drill }: { drill: Drill }) {
 
 // Botón principal para abrir el vídeo.
 function WatchButton({ onPress }: { onPress: () => void }) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" style={(s) => [styles.button, feedback(s)]}>
       <Ionicons name="play" size={18} color={colors.onLime} />
@@ -220,10 +225,12 @@ type FactProps = { icon: keyof typeof Ionicons.glyphMap; label: string; value: s
 
 // Una casilla de la ficha rápida.
 function Fact({ icon, label, value, big, wide }: FactProps) {
+  const styles = useStyles();
+  const colors = useColors();
   return (
     <View style={[styles.fact, wide && styles.factWide]}>
       <View style={styles.factLabelRow}>
-        <Ionicons name={icon} size={14} color={colors.lime} />
+        <Ionicons name={icon} size={14} color={colors.accent} />
         <Text style={styles.factLabel}>{label}</Text>
       </View>
       <Text style={big ? styles.factBig : styles.factValue}>{value}</Text>
@@ -233,6 +240,7 @@ function Fact({ icon, label, value, big, wide }: FactProps) {
 
 // Un apartado con su título en Bebas Neue.
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  const styles = useStyles();
   return (
     <View style={styles.section}>
       <Text style={styles.sectionTitle} accessibilityRole="header">
@@ -245,6 +253,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 
 // Apartado de texto simple: un párrafo por línea. Si el campo está vacío, no se pinta nada.
 function TextSection({ title, text }: { title: string; text?: string }) {
+  const styles = useStyles();
   if (!text) return null;
   return (
     <Section title={title}>
@@ -259,6 +268,8 @@ function TextSection({ title, text }: { title: string; text?: string }) {
 
 // Apartado plegable: el título es un botón que enseña u oculta la lista.
 function Collapsible({ title, lines }: { title: string; lines: string[] }) {
+  const styles = useStyles();
+  const colors = useColors();
   const [open, setOpen] = useState(false);
   return (
     <View style={styles.collapsible}>
@@ -270,12 +281,12 @@ function Collapsible({ title, lines }: { title: string; lines: string[] }) {
       >
         <Text style={[styles.sectionTitle, styles.flex]}>{title}</Text>
         <Text style={styles.collapsibleCount}>{lines.length}</Text>
-        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.lime} />
+        <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={colors.accent} />
       </Pressable>
       {open
         ? lines.map((line, i) => (
             <View key={i} style={styles.listRow}>
-              <Ionicons name="arrow-forward" size={16} color={colors.lime} style={{ marginTop: 3 }} />
+              <Ionicons name="arrow-forward" size={16} color={colors.accent} style={{ marginTop: 3 }} />
               <Text style={[styles.text, styles.flex]}>{line}</Text>
             </View>
           ))
@@ -284,7 +295,7 @@ function Collapsible({ title, lines }: { title: string; lines: string[] }) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   screen: { flex: 1, backgroundColor: colors.background },
   center: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 24, backgroundColor: colors.background },
   content: { padding: 16, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
@@ -292,7 +303,7 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   columns: { flexDirection: 'row', gap: 32, alignItems: 'flex-start' },
   leftColumn: { width: 420 },
-  title: { fontFamily: fonts.title, fontSize: sizes.title, lineHeight: sizes.title + 2, letterSpacing: 1, color: colors.lime },
+  title: { fontFamily: fonts.title, fontSize: sizes.title, lineHeight: sizes.title + 2, letterSpacing: 1, color: colors.accent },
   tags: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: -8 },
   groupTag: { flexDirection: 'row', alignItems: 'center', gap: 6, borderWidth: 1, borderRadius: 999, paddingHorizontal: 12, paddingVertical: 6 },
   groupTagText: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.text },
@@ -328,12 +339,12 @@ const styles = StyleSheet.create({
   factLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   factLabel: { fontFamily: fonts.bold, fontSize: sizes.small, letterSpacing: 1, textTransform: 'uppercase', color: colors.muted },
   factValue: { fontFamily: fonts.bold, fontSize: sizes.body, color: colors.text },
-  factBig: { fontFamily: fonts.title, fontSize: 34, lineHeight: 36, color: colors.lime },
-  objective: { backgroundColor: colors.limeSoft, borderLeftWidth: 4, borderLeftColor: colors.lime, borderRadius: 8, padding: 16, gap: 6 },
-  objectiveLabel: { fontFamily: fonts.bold, fontSize: sizes.small, letterSpacing: 2, textTransform: 'uppercase', color: colors.lime },
+  factBig: { fontFamily: fonts.title, fontSize: 34, lineHeight: 36, color: colors.accent },
+  objective: { backgroundColor: colors.limeSoft, borderLeftWidth: 4, borderLeftColor: colors.accent, borderRadius: 8, padding: 16, gap: 6 },
+  objectiveLabel: { fontFamily: fonts.bold, fontSize: sizes.small, letterSpacing: 2, textTransform: 'uppercase', color: colors.accent },
   objectiveText: { fontFamily: fonts.bold, fontSize: 17, lineHeight: 25, color: colors.text },
   section: { gap: 10 },
-  sectionTitle: { fontFamily: fonts.title, fontSize: sizes.section, letterSpacing: 1, color: colors.lime },
+  sectionTitle: { fontFamily: fonts.title, fontSize: sizes.section, letterSpacing: 1, color: colors.accent },
   text: { fontFamily: fonts.text, fontSize: sizes.body, lineHeight: 24, color: colors.text },
   listRow: { flexDirection: 'row', gap: 10, alignItems: 'flex-start' },
   cueCard: { gap: 10, backgroundColor: colors.surfaceAlt, borderColor: colors.border, borderWidth: 1, borderRadius: 10, padding: 14 },
@@ -349,7 +360,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     paddingHorizontal: 16,
     paddingTop: 12,
-    backgroundColor: 'rgba(0, 0, 0, 0.92)',
+    backgroundColor: colors.bar,
     borderTopWidth: 1,
     borderTopColor: colors.border,
   },
@@ -357,4 +368,4 @@ const styles = StyleSheet.create({
   fullImage: { width: '100%', height: '85%' },
   closeRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 },
   close: { fontFamily: fonts.bold, fontSize: sizes.body, color: colors.lime },
-});
+}));

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import FadeIn from './FadeIn';
 import { feedback } from './feedback';
-import { colors, fonts, MAX_WIDTH, sizes } from '../theme';
+import { fonts, makeStyles, MAX_WIDTH, sizes, useColors } from '../theme';
 
 export type Notice = { title: string; body: string; trainingId?: string };
 
@@ -17,6 +17,8 @@ const VISIBLE_MS = 8000;
 type Props = { notice: Notice; onOpen: () => void; onClose: () => void };
 
 export default function NoticeBanner({ notice, onOpen, onClose }: Props) {
+  const styles = useStyles();
+  const colors = useColors();
   const insets = useSafeAreaInsets();
 
   useEffect(() => {
@@ -29,7 +31,7 @@ export default function NoticeBanner({ notice, onOpen, onClose }: Props) {
     <FadeIn style={[styles.wrap, { top: insets.top + 8 }]}>
       <View style={styles.card} accessibilityLiveRegion="polite">
         <Pressable onPress={onOpen} accessibilityRole="button" style={(s) => [styles.main, feedback(s)]}>
-          <Ionicons name="notifications" size={22} color={colors.lime} />
+          <Ionicons name="notifications" size={22} color={colors.accent} />
           <View style={styles.texts}>
             <Text style={styles.title}>{notice.title}</Text>
             <Text style={styles.body} numberOfLines={3}>
@@ -45,7 +47,7 @@ export default function NoticeBanner({ notice, onOpen, onClose }: Props) {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles((colors) => StyleSheet.create({
   wrap: { position: 'absolute', left: 12, right: 12, alignItems: 'center' },
   card: {
     flexDirection: 'row',
@@ -55,7 +57,7 @@ const styles = StyleSheet.create({
     maxWidth: MAX_WIDTH,
     padding: 14,
     backgroundColor: colors.surfaceAlt,
-    borderColor: colors.lime,
+    borderColor: colors.accent,
     borderWidth: 1,
     borderRadius: 10,
     elevation: 8,
@@ -64,4 +66,4 @@ const styles = StyleSheet.create({
   texts: { flex: 1, gap: 2 },
   title: { fontFamily: fonts.bold, fontSize: sizes.body, color: colors.text },
   body: { fontFamily: fonts.text, fontSize: sizes.small, lineHeight: 20, color: colors.text },
-});
+}));

@@ -38,7 +38,7 @@
         }
       ],
       ["expo-build-properties", { "android": { "kotlinVersion": "2.4.0" } }],
-      "./plugins/withTrainingsChannel"
+      "./plugins/withAndroidSetup"
     ],
     "backgroundColor": "#000000"
   }

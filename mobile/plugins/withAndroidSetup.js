@@ -2,15 +2,17 @@
 // Hace dos cosas que @react-native-firebase/messaging deja en manos de la app:
 //   1. Crear el canal de notificaciones `trainings` al arrancar la app.
 //   2. Añadir el icono y el color del aviso a los recursos de Android.
+// Y un ajuste para poder compilar en Windows:
+//   3. Acortar las rutas largas del código C++.
 const fs = require('fs');
 const path = require('path');
-const { withAndroidColors, withDangerousMod, withMainApplication } = require('expo/config-plugins');
+const { withAndroidColors, withDangerousMod, withGradleProperties, withMainApplication } = require('expo/config-plugins');
 
 // Las Cloud Functions mandan los avisos a este mismo canal (channelId: 'trainings').
 // IMPORTANCE_HIGH: el aviso suena y aparece arriba aunque se esté usando otra app.
 // Los canales existen desde Android 8 (versión O), por eso la comprobación.
 const CHANNEL_CODE = `
-    // Canal de los avisos de entrenamientos (lo añade plugins/withTrainingsChannel.js)
+    // Canal de los avisos de entrenamientos (lo añade plugins/withAndroidSetup.js)
     if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
       val channel = android.app.NotificationChannel("trainings", "Trainings", android.app.NotificationManager.IMPORTANCE_HIGH)
       channel.description = "New trainings and changes"
@@ -23,7 +25,7 @@ function withChannel(config) {
     const code = mod.modResults.contents;
     if (code.includes('NotificationChannel("trainings"')) return mod;
     if (!code.includes('super.onCreate()')) {
-      throw new Error('withTrainingsChannel: super.onCreate() not found in MainApplication.kt');
+      throw new Error('withAndroidSetup: super.onCreate() not found in MainApplication.kt');
     }
     mod.modResults.contents = code.replace('super.onCreate()', `super.onCreate()${CHANNEL_CODE}`);
     return mod;
@@ -55,4 +57,15 @@ function withColor(config) {
   });
 }
 
-module.exports = (config) => withColor(withIcon(withChannel(config)));
+// 3. En Windows, la herramienta que compila el C++ falla con rutas de más de 260 caracteres.
+// CMake sabe acortarlas, pero Expo lo desactiva: con el valor 0 se vuelve al comportamiento de CMake.
+function withShortPaths(config) {
+  const key = 'expo.android.cmakeObjectPathMax';
+  return withGradleProperties(config, (mod) => {
+    mod.modResults = mod.modResults.filter((item) => item.key !== key);
+    mod.modResults.push({ type: 'property', key, value: '0' });
+    return mod;
+  });
+}
+
+module.exports = (config) => withShortPaths(withColor(withIcon(withChannel(config))));

@@ -21,7 +21,7 @@ El código está en [`App.tsx`](App.tsx). Los avisos los mandan las Cloud Functi
 
 Android exige tres cosas más, que se configuran en `app.json`:
 - El permiso `POST_NOTIFICATIONS` (desde Android 13 hay que pedirlo también en la app).
-- Un **canal** de notificaciones, `trainings`. Firebase no lo crea, así que lo hace el plugin propio [`plugins/withTrainingsChannel.js`](plugins/withTrainingsChannel.js), que además añade el icono y el color del aviso.
+- Un **canal** de notificaciones, `trainings`. Firebase no lo crea, así que lo hace el plugin propio [`plugins/withAndroidSetup.js`](plugins/withAndroidSetup.js), que además añade el icono y el color del aviso.
 - `firebase.json`, que pone `trainings` como canal por defecto si un mensaje llega sin canal.
 
 ## Dos librerías de Firebase
@@ -34,14 +34,9 @@ La dirección del ordenador es un único valor, `FIRESTORE_HOST`, en [`src/fireb
 | Dónde se prueba | Valor |
 |---|---|
 | Emulador de Android | `10.0.2.2` (por defecto, no hay que hacer nada) |
-| Teléfono por USB, o la versión web | `127.0.0.1` |
+| Versión web | `127.0.0.1` |
 
-Para un teléfono por USB, en la misma terminal y antes de `npx expo run:android`:
-```powershell
-adb reverse tcp:8180 tcp:8180
-$env:EXPO_PUBLIC_FIRESTORE_HOST = "127.0.0.1"
-```
-`adb reverse` se pierde al desconectar el cable: hay que repetirlo.
+Para cambiarlo sin tocar el código se usa la variable de entorno `EXPO_PUBLIC_FIRESTORE_HOST`.
 
 El emulador usa HTTP sin cifrar. Android solo lo permite en la compilación de desarrollo (`debug`), que es la que se usa; en la `release` sigue bloqueado.
 
@@ -52,15 +47,25 @@ Expo 58 · React Native 0.88 · React Native Firebase 27.2.0, cuya documentació
 Hace falta:
 - **JDK 17** (la versión que usa el plugin de Gradle de React Native).
 - Android Studio con el SDK: plataforma 37, Build-Tools 37.0.0, NDK 27.1.12297006 y CMake.
-- Un emulador **con Google Play** (sin Google Play no llegan los avisos) o un móvil con la depuración USB activada.
+- Un emulador **con Google Play**: sin él no llegan los avisos.
 - El fichero `google-services.json` de la app Android `com.nneme.eaglesdrills`, descargado de la consola de Firebase y guardado en esta carpeta.
 
-Con los emuladores de Firebase ya en marcha (README de la raíz):
+Con los emuladores de Firebase ya en marcha (README de la raíz) y el emulador de Android abierto:
 ```powershell
+$env:JAVA_HOME = "<carpeta del JDK 17>"
+$env:ANDROID_HOME = "<carpeta del SDK de Android>"
 npm install
 npx expo prebuild --platform android --clean
 npx expo run:android
 ```
+La primera compilación tarda más de 10 minutos. Para generar solo el APK:
+```powershell
+cd android
+.\gradlew.bat app:assembleDebug "-PreactNativeArchitectures=arm64-v8a,x86_64"
+```
+Queda en `android/app/build/outputs/apk/debug/app-debug.apk`. Es la compilación de desarrollo: no lleva dentro el JavaScript, así que necesita `npx expo start` en el ordenador.
+
+En Windows, la herramienta que compila el C++ falla con rutas de más de 260 caracteres. CMake sabe acortarlas, pero Expo lo desactiva. `plugins/withAndroidSetup.js` lo vuelve a activar: escribe `expo.android.cmakeObjectPathMax=0` en `android/gradle.properties` cada vez que se ejecuta `prebuild`.
 
 La carpeta `android/` la genera `prebuild` y no se sube al repositorio: los cambios se hacen en `app.json` o en `plugins/`.
 

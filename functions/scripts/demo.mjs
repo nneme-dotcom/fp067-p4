@@ -14,7 +14,7 @@ const emulators = spawn(
     '--only=functions,firestore,auth',
     // El id es el real porque los tokens de FCM son de ese proyecto. Los datos no: las
     // funciones no arrancan si no hay emulador de Firestore (ver src/index.ts).
-    '--project=fp451-9b6d0',
+    '--project=vbe-eagles-p4',
     '--import=.emulator-data', // los datos de la última vez
     '--export-on-exit=.emulator-data',
   ],

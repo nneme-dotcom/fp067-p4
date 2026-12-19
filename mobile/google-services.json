@@ -1,36 +1,26 @@
 {
   "project_info": {
-    "project_number": "1085320779545",
-    "project_id": "fp451-9b6d0",
-    "storage_bucket": "fp451-9b6d0.firebasestorage.app"
+    "project_number": "959201487832",
+    "project_id": "vbe-eagles-p4",
+    "storage_bucket": "vbe-eagles-p4.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:1085320779545:android:1f1daa011168ee5b3f5788",
+        "mobilesdk_app_id": "1:959201487832:android:8bde37882308db1bb0e0ad",
         "android_client_info": {
           "package_name": "com.nneme.eaglesdrills"
         }
       },
-      "oauth_client": [
-        {
-          "client_id": "1085320779545-vj6krhhs6957p4bif45fsv2mu363mg86.apps.googleusercontent.com",
-          "client_type": 3
-        }
-      ],
+      "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyDn0Lf2-AXTGf1WIlp2Yfa_xdgj4ErGHnc"
+          "current_key": "AIzaSyBjRjOI9QU63g182UfCsB61HWyQLAD-BOY"
         }
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": [
-            {
-              "client_id": "1085320779545-vj6krhhs6957p4bif45fsv2mu363mg86.apps.googleusercontent.com",
-              "client_type": 3
-            }
-          ]
+          "other_platform_oauth_client": []
         }
       }
     }

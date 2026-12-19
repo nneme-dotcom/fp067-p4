@@ -13,9 +13,10 @@ import { matchDocuments, trainingDocuments } from './calendar.mjs';
 
 // El proyecto del P2, de donde se copian los drills
 const DRILLS_PROJECT = 'fp451-9b6d0';
+const P4_PROJECT = 'vbe-eagles-p4';
 
 const production = process.argv[2] === '--production';
-const projectId = production ? process.argv[3] : (process.argv[2] ?? DRILLS_PROJECT);
+const projectId = production ? process.argv[3] : (process.argv[2] ?? P4_PROJECT);
 
 if (production) {
   if (!projectId || !process.env.GOOGLE_APPLICATION_CREDENTIALS) {

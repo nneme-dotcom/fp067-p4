@@ -76,6 +76,8 @@ The first build takes more than 10 minutes. Choose a player and allow the notifi
 
 Then open a training in the web, add drills and call that player: the notification arrives on the phone and in the browser.
 
+**In CodeSandbox** the project already has the setup to install the web and start it by itself (`.codesandbox/tasks.json` and `.devcontainer/devcontainer.json`). The Android app cannot run there, because it has native code.
+
 ## Why the functions run in the emulator
 
 Deploying Cloud Functions needs the Blaze plan, which is pay as you go and has no guaranteed spending limit. I keep the project on the free plan, so the functions run on my computer with the Firebase Emulator Suite.
@@ -93,3 +95,14 @@ npm --prefix functions test      # tests of the functions
 ```
 
 The first one needs the three folders installed (`npm install` in each one).
+
+## Milestones
+
+| Tag | What it includes |
+|---|---|
+| `v4.0-functions` | The Cloud Functions that send the push messages, with their tests |
+| `v4.0-web` | The coach's web: trainings, called players, live answers and notifications |
+| `v4.0-mobile` | The Android app: my trainings, my answer and notifications |
+| `v4.0-emulator` | The first complete version, running in the Firebase emulator |
+| `v4.0-coach` | Coach sign-in, match calendar, light and dark theme, and its own Firebase project |
+| `v4.0-p4` | The version handed in for Product 4 |

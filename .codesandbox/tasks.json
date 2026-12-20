@@ -1,0 +1,11 @@
+{
+  "setupTasks": [{ "name": "Instalar dependencias de la web", "command": "npm --prefix web install" }],
+  "tasks": {
+    "start": {
+      "name": "Web del entrenador",
+      "command": "npm --prefix web run start:csb",
+      "runAtStart": true,
+      "preview": { "port": 4200 }
+    }
+  }
+}

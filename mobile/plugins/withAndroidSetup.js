@@ -1,12 +1,13 @@
 // Plugin de configuración de Expo: se ejecuta con `npx expo prebuild` y completa el proyecto de Android.
-// Hace dos cosas que @react-native-firebase/messaging deja en manos de la app:
+// Hace tres cosas que @react-native-firebase/messaging deja en manos de la app:
 //   1. Crear el canal de notificaciones `trainings` al arrancar la app.
 //   2. Añadir el icono y el color del aviso a los recursos de Android.
+//   3. Guardar los datos del aviso que se toca cuando Android ya había cerrado la app.
 // Y un ajuste para poder compilar en Windows:
-//   3. Acortar las rutas largas del código C++.
+//   4. Acortar las rutas largas del código C++.
 const fs = require('fs');
 const path = require('path');
-const { withAndroidColors, withDangerousMod, withGradleProperties, withMainApplication } = require('expo/config-plugins');
+const { withAndroidColors, withDangerousMod, withGradleProperties, withMainActivity, withMainApplication } = require('expo/config-plugins');
 
 // Las Cloud Functions mandan los avisos a este mismo canal (channelId: 'trainings').
 // IMPORTANCE_HIGH: el aviso suena y aparece arriba aunque se esté usando otra app.
@@ -57,7 +58,31 @@ function withColor(config) {
   });
 }
 
-// 3. En Windows, la herramienta que compila el C++ falla con rutas de más de 260 caracteres.
+// 3. Si la app sigue en la lista de recientes pero Android ha cerrado su proceso, el aviso tocado llega
+// por onNewIntent antes de que arranque React Native, y getInitialNotification no lo encuentra: se abría
+// la lista en lugar del entrenamiento. Con setIntent la actividad se queda con los datos del aviso.
+const INTENT_CODE = `
+  // Guarda el aviso que se acaba de tocar (lo añade plugins/withAndroidSetup.js)
+  override fun onNewIntent(intent: android.content.Intent) {
+    setIntent(intent)
+    super.onNewIntent(intent)
+  }
+`;
+
+function withNotificationIntent(config) {
+  return withMainActivity(config, (mod) => {
+    const code = mod.modResults.contents;
+    if (code.includes('onNewIntent')) return mod;
+    const start = 'class MainActivity : ReactActivity() {';
+    if (!code.includes(start)) {
+      throw new Error('withAndroidSetup: MainActivity class not found in MainActivity.kt');
+    }
+    mod.modResults.contents = code.replace(start, `${start}${INTENT_CODE}`);
+    return mod;
+  });
+}
+
+// 4. En Windows, la herramienta que compila el C++ falla con rutas de más de 260 caracteres.
 // CMake sabe acortarlas, pero Expo lo desactiva: con el valor 0 se vuelve al comportamiento de CMake.
 function withShortPaths(config) {
   const key = 'expo.android.cmakeObjectPathMax';
@@ -68,4 +93,4 @@ function withShortPaths(config) {
   });
 }
 
-module.exports = (config) => withShortPaths(withColor(withIcon(withChannel(config))));
+module.exports = (config) => withShortPaths(withNotificationIntent(withColor(withIcon(withChannel(config)))));

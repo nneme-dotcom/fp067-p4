@@ -1,12 +1,13 @@
 # FP067 · Producto 4 · App móvil de las jugadoras
 
-App en **React Native (Expo)** para las jugadoras de VBE Eagles Echternach. Cada jugadora ve los entrenamientos a los que está convocada, recibe un **aviso push** cuando el entrenador crea o cambia uno y responde si va o no. Conserva la biblioteca de drills, el detalle y el vídeo del Producto 3.
+App en **React Native (Expo)** para las jugadoras de VBE Eagles Echternach. Cada jugadora ve los entrenamientos y los partidos a los que está convocada, recibe un **aviso push** cuando el entrenador crea o cambia uno y responde si va o no. Al aceptar, ve los drills. Conserva la biblioteca de drills, el detalle y el vídeo del Producto 3.
 
 ## Pantallas
-- **My trainings** (inicio): los entrenamientos de la jugadora, separados en próximos y pasados, con su respuesta. Desde aquí se abren el calendario y la biblioteca de drills, se cambia de jugadora y se elige el tema claro u oscuro.
+- **My call-ups** (inicio): los entrenamientos y los partidos de la jugadora, separados en próximos y pasados, con su respuesta. Desde aquí se abren el calendario y la biblioteca de drills, se cambia de jugadora y se elige el tema claro u oscuro.
 - **Who are you?**: lista de jugadoras. Sale la primera vez que se abre la app y la elección se guarda en el móvil (AsyncStorage). No hay login.
-- **Training**: fecha, hora, lugar, notas, drills en orden y los botones **I'm going** / **I can't go**. El que está en lima es la respuesta actual, y se puede cambiar.
-- **Match calendar**: los partidos por mes, en casa o fuera. Solo se consulta: los cambia el entrenador en la web.
+- **Training**: fecha, hora, lugar, notas y los botones **I'm going** / **I can't go**. El que está en lima es la respuesta actual, y se puede cambiar. Los drills, en orden y con sus minutos, se ven al aceptar el entrenamiento o un partido de esa semana.
+- **Match**: fecha, hora, si es en casa o fuera y los mismos botones. Al aceptar salen los entrenamientos de esa semana.
+- **Calendar**: los entrenamientos y los partidos, por semanas o por meses. Al tocar un día se ve solo lo de ese día. Todo lo cambia el entrenador en la web.
 - **Drills**, **Drill** y **Video**: la biblioteca del Producto 3, solo lectura.
 
 ## Avisos push
@@ -16,14 +17,16 @@ El código está en [`App.tsx`](App.tsx). Los avisos los mandan las Cloud Functi
 |---|---|---|
 | Al elegir jugadora | Pide permiso, obtiene el token y lo guarda en `devices/{token}` con `role: 'player'` y su `playerId` | `getToken` |
 | Firebase renueva el token | Se guarda el nuevo | `onTokenRefresh` |
-| App abierta | Android no enseña nada: la app pinta un cartel arriba; al tocarlo se abre el entrenamiento | `onMessage` |
-| App en segundo plano | Android enseña la notificación; al tocarla se abre el entrenamiento | `onNotificationOpenedApp` |
-| App cerrada | Igual, y la app arranca directamente en ese entrenamiento | `getInitialNotification` |
+| App abierta | Android no enseña nada: la app pinta un cartel arriba; al tocarlo se abre el entrenamiento o el partido | `onMessage` |
+| App en segundo plano | Android enseña la notificación; al tocarla se abre el entrenamiento o el partido | `onNotificationOpenedApp` |
+| App cerrada | Igual, y la app arranca directamente en esa pantalla | `getInitialNotification` |
 
 Android exige tres cosas más, que se configuran en `app.json`:
 - El permiso `POST_NOTIFICATIONS` (desde Android 13 hay que pedirlo también en la app).
 - Un **canal** de notificaciones, `trainings`. Firebase no lo crea, así que lo hace el plugin propio [`plugins/withAndroidSetup.js`](plugins/withAndroidSetup.js), que además añade el icono y el color del aviso.
 - `firebase.json`, que pone `trainings` como canal por defecto si un mensaje llega sin canal.
+
+Que los drills no se vean hasta aceptar es una decisión de la pantalla, no una regla de seguridad: las jugadoras no tienen cuenta, así que Firestore no puede saber quién los pide.
 
 ## Dos librerías de Firebase
 - **Datos:** el SDK de JavaScript (Firestore Lite), igual que en el Producto 3.

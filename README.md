@@ -1,6 +1,6 @@
 # VBE Eagles Echternach · Trainings and push notifications (Product 4)
 
-The coach signs in to the web app, plans a training and calls the players. The players get a push notification on their phone, open the training and answer if they are going. The coach gets a notification with each answer. Both apps also show the match calendar, and have a light and a dark theme.
+The coach signs in to the web app, plans a training with its drills and minutes, and calls the players to trainings and matches. The players get a push notification on their phone and answer if they are going. When they accept, they can see the drills. The coach gets a notification with each answer. Both apps have a calendar by weeks and months with the trainings and the matches, and a light and a dark theme.
 
 This is Product 4 of the subject FP.451 *Front-end development with advanced frameworks in mobile environments* (CFGS DAW, UOC). I do it alone: Nadir Neme Rodriguez.
 
@@ -9,8 +9,8 @@ This is Product 4 of the subject FP.451 *Front-end development with advanced fra
 | Folder | What it is | Made with |
 |---|---|---|
 | [`functions/`](functions/README.md) | The Cloud Functions that send the push messages | TypeScript, Firebase Functions and Admin SDK |
-| [`web/`](web/README.md) | The coach's app: drills, trainings, live answers and the match calendar | Angular and AngularFire |
-| [`mobile/`](mobile/README.md) | The players' app for Android: my trainings, my answer and the match calendar | React Native (Expo) and React Native Firebase |
+| [`web/`](web/README.md) | The coach's app: drills, trainings, matches, live answers and the calendar | Angular and AngularFire |
+| [`mobile/`](mobile/README.md) | The players' app for Android: my call-ups, my answer, the drills and the calendar | React Native (Expo) and React Native Firebase |
 
 Each folder has its own README with the details. In the main folder there are also:
 
@@ -20,10 +20,10 @@ Each folder has its own README with the details. In the main folder there are al
 ## How a notification travels
 
 1. Each app asks for permission, gets its token from Firebase Cloud Messaging (FCM) and saves it in the `devices` collection.
-2. The coach creates or edits a training, and it is saved in `trainings`.
-3. That change runs the function `notifyTraining`, which sends a push message to the called players and to the coach.
-4. The player taps the notification, the training opens and the answer is saved in `trainings/{id}/responses`.
-5. That runs `notifyResponse`, which tells the coach.
+2. The coach creates or edits a training or a match, and it is saved in `trainings` or `matches`.
+3. That change runs the function `notifyTraining` or `notifyMatch`, which sends a push message to the called players and to the coach.
+4. The player taps the notification, the training or the match opens and the answer is saved in its `responses`.
+5. That runs `notifyResponse` or `notifyMatchResponse`, which tells the coach.
 
 ## What you need
 
@@ -74,7 +74,7 @@ npx expo run:android
 
 The first build takes more than 10 minutes. Choose a player and allow the notifications.
 
-Then open a training in the web, add drills and call that player: the notification arrives on the phone and in the browser.
+Then open a training or a match in the web and call that player: the notification arrives on the phone and in the browser.
 
 **In CodeSandbox** the project already has the setup to install the web and start it by itself (`.codesandbox/tasks.json` and `.devcontainer/devcontainer.json`). The Android app cannot run there, because it has native code.
 
@@ -84,13 +84,13 @@ Then open a training in the web, add drills and call that player: the notificati
 npm run demo:coach
 ```
 
-One command starts the Firebase emulators, the web and, if `ANDROID_HOME` is set, the Android emulator with the app. It always begins with the same data: the drills, 12 made-up players, 4 matches and 16 trainings without players. It never touches the real database, and nothing is saved when it stops (**Ctrl+C**).
+One command starts the Firebase emulators, the web and, if `ANDROID_HOME` is set, the Android emulator with the app. It always begins with the same data: the drills, 12 made-up players, 4 matches and 16 trainings of two hours with their drills, with no player called yet. It never touches the real database, and nothing is saved when it stops (**Ctrl+C**).
 
 1. Open http://localhost:4200/login and sign in with the test coach. The terminal shows the email and the password.
 2. Press **Turn on notifications**.
 3. On the phone, choose a player and allow the notifications.
-4. In the web, open a training, press **Edit**, add drills, call that player and save. The notification arrives on the phone.
-5. Answer on the phone. The web shows the answer without reloading, and the coach gets a notification.
+4. In the web, open a training or a match, press **Edit**, call that player and save. The notification arrives on the phone.
+5. Answer **I'm going** on the phone: the drills appear. The web shows the answer without reloading, and the coach gets a notification.
 
 ## Why the functions run in the emulator
 
@@ -119,4 +119,5 @@ The first one needs the three folders installed (`npm install` in each one).
 | `v4.0-mobile` | The Android app: my trainings, my answer and notifications |
 | `v4.0-emulator` | The first complete version, running in the Firebase emulator |
 | `v4.0-coach` | Coach sign-in, match calendar, light and dark theme, and its own Firebase project |
+| `v4.0-calls` | Two-hour trainings with the minutes of each drill, call-ups to matches and the calendar by weeks and months |
 | `v4.0-p4` | The version handed in for Product 4 |

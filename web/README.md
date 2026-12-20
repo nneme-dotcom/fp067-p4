@@ -1,6 +1,6 @@
 # VBE Eagles Echternach · Coach web app (Product 4)
 
-The coach's side of the project. The coach picks drills from the library, plans a training, calls the players and sees who is going. The players answer from the mobile app, and both sides get push notifications. The coach also keeps the match calendar.
+The coach's side of the project. The coach picks drills from the library, plans a training, calls the players to trainings and matches and sees who is going. The players answer from the mobile app, and both sides get push notifications.
 
 This is the Angular part of Product 4 of the subject FP.451 *Front-end development with advanced frameworks in mobile environments* (CFGS DAW, UOC). I do it alone: Nadir Neme Rodriguez.
 
@@ -33,13 +33,15 @@ In **CodeSandbox** the project installs and starts by itself. There is no emulat
 |---|---|---|
 | **Drills** | `/drills` | The library, read only: list in groups, search box, filter by space, and each drill with its animation, video and sheet. The + button chooses drills for a new training. |
 | **Trainings** | `/trainings` | The list: upcoming trainings first, then past ones. |
-| **New / Edit training** | `/trainings/new`, `/trainings/:id/edit` | Title, date and time, place, notes, the drills in order and the called players. |
+| **New / Edit training** | `/trainings/new`, `/trainings/:id/edit` | Title, date and time, place, notes, the drills in order with their minutes, and the called players. |
 | **Training** | `/trainings/:id` | The training and its responses in real time: going, can't go and no answer yet. A notification opens this page. |
 | **Court view** | `/trainings/:id/court` | The drills of the training on the whole screen, for a tablet on the court. |
-| **Calendar** | `/calendar` | The matches by month. The coach adds, changes and deletes them. The time and the place are optional. |
+| **Calendar** | `/calendar` | The trainings and the matches, by week or by month. |
+| **New / Edit match** | `/matches/new`, `/matches/:id/edit` | Opponent, home or away, date and the called players. The time and the place are optional. A match can be deleted here. |
+| **Match** | `/matches/:id` | The match and its responses in real time. |
 | **Sign in** | `/login` | Email and password of the coach. |
 
-Anyone can see the drills. The trainings and the calendar ask the coach to sign in.
+Anyone can see the drills. The trainings, the matches and the calendar ask the coach to sign in.
 
 The button with the sun or the moon changes between the dark and the light theme. The first time, the app uses the theme of the system.
 
@@ -54,7 +56,7 @@ With an empty `firestoreEmulator`, it never looks for them. If the emulator is o
 | `drills` | Reads it. Drills with `retired: true` are hidden. |
 | `players` | Reads it. |
 | `trainings` | Reads, creates and edits. |
-| `trainings/{id}/responses` | Reads it live. The players write it from the mobile app. A player with no document has not answered yet. |
+| `trainings/{id}/responses`, `matches/{id}/responses` | Reads it live. The players write it from the mobile app. A player with no document has not answered yet. |
 | `devices` | Saves the token of this browser, with `platform: 'web'` and `role: 'coach'`. |
 | `matches` | Reads, creates, edits and deletes. |
 | `coaches` | Reads the document of the person who signs in. If there is none, that account is not a coach. |
@@ -70,8 +72,8 @@ If the file has a `YOUR_...` value instead of a key, the button shows a message 
 How it works:
 
 - The button asks for the browser permission, gets the token from Firebase Cloud Messaging and saves it in `devices`. The app never asks for the permission by itself.
-- **App on screen:** the message arrives at `push.service.ts` and is shown inside the page, with an "Open training" button.
-- **App in the background or closed:** `public/firebase-messaging-sw.js` (the service worker) receives it and the browser shows it. Clicking it opens that training.
+- **App on screen:** the message arrives at `push.service.ts` and is shown inside the page, with a button to open the training or the match.
+- **App in the background or closed:** `public/firebase-messaging-sw.js` (the service worker) receives it and the browser shows it. Clicking it opens that training or that match.
 - The messages are sent by the Cloud Functions in the `functions/` folder, not by this app.
 
 The service worker cannot import `src/app/firebase.config.json`, so it has its own copy of those values. If the Firebase project changes, change both.
@@ -87,29 +89,31 @@ src/app/
 ├── emulator.config.json             The addresses of the emulators
 ├── emulator.ts                      Looks for the emulator when the app opens
 ├── push.config.json                 The public VAPID key
-├── models/                          The data: drill, player, training, response and match
+├── days.ts                          Adding days and finding the Monday of a week
+├── models/                          The data: drill, player, training, match and response
 ├── services/
 │   ├── drills.service.ts            Reads the drills
 │   ├── players.service.ts           Reads the players
-│   ├── trainings.service.ts         Reads, creates and edits trainings; reads the responses
-│   ├── matches.service.ts           Reads and changes the match calendar
+│   ├── trainings.service.ts         Reads, creates and edits trainings
+│   ├── matches.service.ts           Reads, saves and deletes matches
+│   ├── responses.service.ts         Reads the responses of a training or a match
 │   ├── auth.service.ts              The coach's session
 │   ├── theme.service.ts             The light and the dark theme
 │   ├── push.service.ts              Permission, token and incoming messages
 │   ├── selection.service.ts         The drills chosen in the library
 │   └── notice.service.ts            The message at the top of the page
 ├── pipes/                           The list filter and the groups
-├── pages/                           library, trainings, training-form, training-detail, court, calendar
-│                                    and login
+├── pages/                           library, trainings, training-form, training-detail, court, calendar,
+│                                    match-form, match-detail and login
 └── components/                      header, push-button, theme-button, drills, detail, animation, media, sheet,
-                                     drill-picker and player-picker
+                                     drill-picker, player-picker and responses
 public/firebase-messaging-sw.js      The service worker for the notifications
 ```
 
 ## Some decisions
 
 - **Angular 21, not 22.** It is the version that the stable release of `@angular/fire` supports.
-- **Angular Router.** A notification has to open one training, so each training needs its own address.
+- **Angular Router.** A notification has to open one training or one match, so each one needs its own address.
 - **The same form creates and edits.** When editing, it is filled only once, so a change that arrives from Firestore does not erase what is being typed.
 - **Only the coach signs in.** An account is a coach if it has a document in `coaches`, and the Firestore rules check the same. Signing in is not enough, because anyone could create an account. The players choose their name in the mobile app, with no account, so somebody could answer for another player.
 - **The lime is never a text color in the light theme.** On white it cannot be read (contrast 1.5), so texts use a very dark lime and the lime stays as a background with black text.

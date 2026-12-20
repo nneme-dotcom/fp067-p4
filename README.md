@@ -78,6 +78,20 @@ Then open a training in the web, add drills and call that player: the notificati
 
 **In CodeSandbox** the project already has the setup to install the web and start it by itself (`.codesandbox/tasks.json` and `.devcontainer/devcontainer.json`). The Android app cannot run there, because it has native code.
 
+## Try it as the coach
+
+```bash
+npm run demo:coach
+```
+
+One command starts the Firebase emulators, the web and, if `ANDROID_HOME` is set, the Android emulator with the app. It always begins with the same data: the drills, 12 made-up players, 4 matches and 16 trainings without players. It never touches the real database, and nothing is saved when it stops (**Ctrl+C**).
+
+1. Open http://localhost:4200/login and sign in with the test coach. The terminal shows the email and the password.
+2. Press **Turn on notifications**.
+3. On the phone, choose a player and allow the notifications.
+4. In the web, open a training, press **Edit**, add drills, call that player and save. The notification arrives on the phone.
+5. Answer on the phone. The web shows the answer without reloading, and the coach gets a notification.
+
 ## Why the functions run in the emulator
 
 Deploying Cloud Functions needs the Blaze plan, which is pay as you go and has no guaranteed spending limit. I keep the project on the free plan, so the functions run on my computer with the Firebase Emulator Suite.

@@ -1,10 +1,13 @@
 // Arranca en este PC los emuladores de Firestore, Functions y Auth y carga los datos iniciales.
 // Uso, desde la raíz: npm run demo. Se para con Ctrl+C, y entonces guarda los datos.
+// Con --clean empieza con los datos iniciales y no guarda nada.
 import { spawn } from 'node:child_process';
 import { setTimeout as wait } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
 
 const path = (relative) => fileURLToPath(new URL(relative, import.meta.url));
+
+const keepData = !process.argv.includes('--clean');
 
 const emulators = spawn(
   process.execPath,
@@ -15,8 +18,8 @@ const emulators = spawn(
     // El id es el real porque los tokens de FCM son de ese proyecto. Los datos no: las
     // funciones no arrancan si no hay emulador de Firestore (ver src/index.ts).
     '--project=vbe-eagles-p4',
-    '--import=.emulator-data', // los datos de la última vez
-    '--export-on-exit=.emulator-data',
+    // Los datos de la última vez
+    ...(keepData ? ['--import=.emulator-data', '--export-on-exit=.emulator-data'] : []),
   ],
   { cwd: path('../../'), stdio: 'inherit' },
 );

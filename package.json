@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "demo": "npm --prefix functions run build && node functions/scripts/demo.mjs",
+    "demo:coach": "npm --prefix functions run build && node functions/scripts/demo-coach.mjs",
     "build": "npm --prefix functions run build && npm --prefix web run build && npm --prefix mobile run typecheck"
   }
 }

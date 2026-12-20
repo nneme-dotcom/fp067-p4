@@ -5,10 +5,11 @@ export type Space = 'Full court' | 'Half court';
 export const SPACES: readonly Space[] = ['Full court', 'Half court'];
 
 /** Los grupos de la lista, los mismos que en la app móvil. */
-export type DrillGroup = 'Pepper' | 'Ball control' | 'Serve and receive' | 'Attack and defense' | 'Game';
+export type DrillGroup = 'Warm-up' | 'Pepper' | 'Ball control' | 'Serve and receive' | 'Attack and defense' | 'Game';
 
 /** El orden en el que se enseñan. */
 export const GROUPS: readonly DrillGroup[] = [
+  'Warm-up',
   'Pepper',
   'Ball control',
   'Serve and receive',

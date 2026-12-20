@@ -10,6 +10,8 @@ export interface Training {
   notes?: string;
   /** Los ids de los drills, en el orden en el que se hacen. */
   drillIds: string[];
+  /** Los minutos de cada drill, en el mismo orden. */
+  drillMinutes: number[];
   /** Los ids de las jugadoras convocadas. */
   calledIds: string[];
 }
@@ -21,13 +23,15 @@ export interface TrainingData {
   place: string;
   notes: string;
   drillIds: string[];
+  drillMinutes: number[];
   calledIds: string[];
 }
 
-export type Answer = 'going' | 'notGoing';
-
-/** La respuesta de una jugadora (subcolección `responses`). El id es el de la jugadora. */
-export interface TrainingResponse {
+/** Un drill elegido en el formulario, con su tiempo. */
+export interface DrillTime {
   id: string;
-  answer: Answer;
+  minutes: number;
 }
+
+/** Los minutos que suman los drills. */
+export const totalMinutes = (minutes: number[]) => minutes.reduce((total, each) => total + each, 0);

@@ -16,9 +16,9 @@
           <strong class="d-block">{{ n.title }}</strong>
         }
         {{ n.text }}
-        @if (n.trainingId) {
-          <a class="btn btn-eagles btn-sm d-table mt-2" [routerLink]="['/trainings', n.trainingId]" (click)="dismiss()">
-            Open training
+        @if (n.page) {
+          <a class="btn btn-eagles btn-sm d-table mt-2" [routerLink]="n.page" (click)="dismiss()">
+            {{ n.page.startsWith('/matches') ? 'Open match' : 'Open training' }}
           </a>
         }
       </div>

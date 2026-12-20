@@ -1,0 +1,36 @@
+<a class="back" routerLink="/calendar" [queryParams]="{ date: match()?.date }">
+  <i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Calendar
+</a>
+
+@if (matches() === null) {
+  <p role="status">Loading match…</p>
+} @else if (failed()) {
+  <p class="alert alert-danger" role="alert">The match could not be loaded. Check your connection and reload the page.</p>
+} @else if (match(); as m) {
+  <header class="card hero mb-4">
+    <div class="hero-text">
+      <h2 class="title"><span class="slanted">Match {{ name(m) }}</span></h2>
+      <p class="mb-1">
+        <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>{{ date(m) | date: 'EEEE, MMMM d, y' }} ·
+        {{ m.time ? (date(m) | date: 'h:mm a') : 'Time to be confirmed' }}
+      </p>
+      <p class="mb-0">
+        <i class="bi bi-geo-alt me-2" aria-hidden="true"></i>{{ m.home ? 'Home' : 'Away' }}{{ m.place ? ' · ' + m.place : '' }}
+      </p>
+    </div>
+    <a class="btn btn-eagles btn-touch" [routerLink]="['/matches', m.id, 'edit']">
+      <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>{{ m.calledIds.length ? 'Edit' : 'Edit and call players' }}
+    </a>
+  </header>
+
+  <section aria-labelledby="responses-title">
+    <h3 id="responses-title" class="section-title mb-3">Responses</h3>
+    @if (m.calledIds.length) {
+      <app-responses kind="matches" [id]="m.id" [calledIds]="m.calledIds" />
+    } @else {
+      <p class="nobody">You have not called any player for this match yet.</p>
+    }
+  </section>
+} @else {
+  <p class="alert alert-warning" role="alert">This match does not exist.</p>
+}

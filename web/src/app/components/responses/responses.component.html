@@ -1,0 +1,27 @@
+<!-- Quién va: cambia solo, sin recargar la página -->
+@if (responsesFailed()) {
+  <p class="alert alert-danger" role="alert">The responses could not be loaded. Check your connection and reload the page.</p>
+} @else if (groups(); as list) {
+  <div class="groups" aria-live="polite">
+    @for (group of list; track group.kind) {
+      <div class="card group" [class]="group.kind">
+        <h4 class="group-title">
+          <i class="bi" [class]="group.icon" aria-hidden="true"></i>
+          <span>{{ group.name }}</span>
+          <span class="group-count">{{ group.players.length }}</span>
+        </h4>
+        <ul class="list-unstyled mb-0">
+          @for (item of group.players; track item.id) {
+            <li>
+              <span class="number">{{ item.player?.number }}</span>{{ item.player?.name ?? 'Unknown player' }}
+            </li>
+          } @empty {
+            <li class="nobody">Nobody</li>
+          }
+        </ul>
+      </div>
+    }
+  </div>
+} @else {
+  <p role="status">Loading responses…</p>
+}

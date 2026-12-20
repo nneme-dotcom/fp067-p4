@@ -5,8 +5,8 @@ export interface Notice {
   kind: 'success' | 'danger' | 'push';
   text: string;
   title?: string;
-  /** Si lo tiene, el mensaje lleva un botón para abrir ese entrenamiento. */
-  trainingId?: string;
+  /** Si la tiene, el mensaje lleva un botón para abrir esa página. */
+  page?: string;
 }
 
 @Injectable({ providedIn: 'root' })

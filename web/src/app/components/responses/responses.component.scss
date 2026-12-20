@@ -1,0 +1,58 @@
+.groups {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  align-items: start;
+}
+
+/* Cada grupo tiene su color, y también su icono y su nombre */
+.group {
+  --group-color: var(--eagles-text-soft);
+  padding: 1rem;
+  border-top: 3px solid var(--group-color);
+
+  &.going { --group-color: var(--eagles-accent-neon); }
+  &.not-going { --group-color: var(--eagles-red); }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.3rem 0;
+  }
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+
+  .bi { color: var(--group-color); }
+}
+
+.group-count {
+  margin-left: auto;
+  font-family: var(--eagles-font-display);
+  font-size: 2rem;
+  font-weight: 400;
+  line-height: 1;
+  color: var(--group-color);
+}
+
+.number {
+  flex: none;
+  min-width: 1.6rem;
+  font-family: var(--eagles-font-display);
+  font-size: 1.25rem;
+  line-height: 1;
+  color: var(--eagles-accent);
+}
+
+.nobody { color: var(--eagles-text-muted); }
+
+/* En el móvil los tres grupos van uno debajo del otro */
+@media (max-width: 575.98px) {
+  .groups { grid-template-columns: minmax(0, 1fr); }
+}

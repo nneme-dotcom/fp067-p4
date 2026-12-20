@@ -1,6 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { Training, totalMinutes } from '../../models/training';
 import { TrainingsService } from '../../services/trainings.service';
 
 /** La lista de entrenamientos: primero los que vienen y luego los que ya han pasado. */
@@ -15,6 +16,10 @@ export class TrainingsComponent {
 
   protected readonly trainings = this.service.trainings;
   protected readonly failed = this.service.failed;
+
+  protected minutes(training: Training): number {
+    return totalMinutes(training.drillMinutes);
+  }
 
   /** Los dos bloques de la página. Vienen ordenados por fecha; los pasados se dan la vuelta. */
   protected readonly blocks = computed(() => {

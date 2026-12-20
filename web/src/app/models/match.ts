@@ -9,6 +9,8 @@ export interface Match {
   /** True si se juega en casa. */
   home: boolean;
   place?: string;
+  /** Los ids de las jugadoras convocadas. */
+  calledIds: string[];
 }
 
 /** Lo que sale del formulario. La hora y el lugar pueden ir vacíos. */
@@ -18,4 +20,11 @@ export interface MatchData {
   opponent: string;
   home: boolean;
   place: string;
+  calledIds: string[];
 }
+
+/** El rival, como se dice en los calendarios: «vs» en casa y «at» fuera. */
+export const matchName = ({ home, opponent }: Match) => `${home ? 'vs' : 'at'} ${opponent}`;
+
+/** La fecha de un partido, para el pipe `date`. Sin hora se pone el mediodía. */
+export const matchDate = ({ date, time }: Match) => `${date}T${time ?? '12:00'}`;

@@ -95,21 +95,21 @@
 
       <section class="col-lg-6" aria-labelledby="drills-title">
         <div class="card p-3">
-          <h3 id="drills-title" class="part-title">Drills <span class="part-count">{{ drillIds().length }}</span></h3>
+          <h3 id="drills-title" class="part-title">Drills <span class="part-count">{{ chosen().length }}</span></h3>
           @if (drills(); as list) {
-            <app-drill-picker [drills]="list" [(chosenIds)]="drillIds" />
+            <app-drill-picker [drills]="list" [(chosen)]="chosen" />
           } @else {
             <p class="mb-0" role="status">Loading drills…</p>
           }
-          @if (submitted() && !drillIds().length) {
-            <div class="field-error">Choose at least one drill.</div>
+          @if (submitted()) {
+            <div class="field-error">{{ drillsError() }}</div>
           }
         </div>
       </section>
     </div>
 
     <div class="mt-4">
-      @if (submitted() && (form.invalid || !drillIds().length || !calledIds().length)) {
+      @if (submitted() && (form.invalid || drillsError() || !calledIds().length)) {
         <p class="alert alert-danger" role="alert">Some fields need your attention before saving.</p>
       }
       <div class="d-flex flex-wrap gap-2">

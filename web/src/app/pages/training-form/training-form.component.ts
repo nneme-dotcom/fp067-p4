@@ -2,9 +2,9 @@ import { formatDate } from '@angular/common';
 import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { FormControl, FormGroup, ReactiveFormsModule, ValidatorFn, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
-import { DrillPickerComponent } from '../../components/drill-picker/drill-picker.component';
+import { DEFAULT_MINUTES, DrillPickerComponent } from '../../components/drill-picker/drill-picker.component';
 import { PlayerPickerComponent } from '../../components/player-picker/player-picker.component';
-import { TrainingData } from '../../models/training';
+import { DrillTime, TrainingData } from '../../models/training';
 import { DrillsService } from '../../services/drills.service';
 import { NoticeService } from '../../services/notice.service';
 import { PlayersService } from '../../services/players.service';
@@ -53,7 +53,7 @@ export class TrainingFormComponent {
   });
 
   /** Los drills y las convocadas no son campos de texto: cada lista va en su signal. */
-  protected readonly drillIds = signal<string[]>([]);
+  protected readonly chosen = signal<DrillTime[]>([]);
   protected readonly calledIds = signal<string[]>([]);
 
   protected readonly saving = signal(false);
@@ -77,7 +77,7 @@ export class TrainingFormComponent {
       if (this.filled) return;
 
       if (!this.id()) {
-        this.drillIds.set(this.selection.ids());
+        this.chosen.set(this.selection.ids().map((id) => ({ id, minutes: DEFAULT_MINUTES })));
         this.filled = true;
         this.initial = this.content();
       } else if (training) {
@@ -88,7 +88,7 @@ export class TrainingFormComponent {
           place: training.place,
           notes: training.notes ?? '',
         });
-        this.drillIds.set(training.drillIds);
+        this.chosen.set(training.drillIds.map((id, i) => ({ id, minutes: training.drillMinutes[i] })));
         this.calledIds.set(training.calledIds);
         this.filled = true;
         this.initial = this.content();
@@ -97,13 +97,20 @@ export class TrainingFormComponent {
   }
 
   private content(): string {
-    return JSON.stringify([this.form.getRawValue(), untracked(this.drillIds), untracked(this.calledIds)]);
+    return JSON.stringify([this.form.getRawValue(), untracked(this.chosen), untracked(this.calledIds)]);
   }
 
   /** La llama el router al salir de la página, también si se ha tocado un aviso. */
   canLeave(): boolean {
     return !this.filled || this.content() === this.initial || confirm('Leave this page? Your changes will be lost.');
   }
+
+  /** Qué falta en los drills, o null si están bien. */
+  protected readonly drillsError = computed(() => {
+    if (!this.chosen().length) return 'Choose at least one drill.';
+    const valid = this.chosen().every(({ minutes }) => Number.isInteger(minutes) && minutes >= 1 && minutes <= 120);
+    return valid ? null : 'Each drill needs between 1 and 120 minutes.';
+  });
 
   /** El mensaje de error de un campo, o null si está bien o aún no se ha tocado. */
   protected error(name: 'title' | 'date' | 'place' | 'notes'): string | null {
@@ -114,7 +121,7 @@ export class TrainingFormComponent {
   }
 
   protected async submit(): Promise<void> {
-    if (this.form.invalid || !this.drillIds().length || !this.calledIds().length) {
+    if (this.form.invalid || this.drillsError() || !this.calledIds().length) {
       this.submitted.set(true);
       this.form.markAllAsTouched();
       return;
@@ -126,7 +133,8 @@ export class TrainingFormComponent {
       date: new Date(value.date),
       place: value.place.trim(),
       notes: value.notes.trim(),
-      drillIds: this.drillIds(),
+      drillIds: this.chosen().map(({ id }) => id),
+      drillMinutes: this.chosen().map(({ minutes }) => minutes),
       calledIds: this.calledIds(),
     };
 

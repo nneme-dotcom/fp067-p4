@@ -18,6 +18,13 @@ const PROBLEMS: Partial<Record<PushStatus, string>> = {
   failed: 'Notifications could not be turned on. Check your connection and try again.',
 };
 
+/** La página del entrenamiento o del partido del que habla un aviso. */
+function pageOf(data: Record<string, string> = {}): string | undefined {
+  if (data['trainingId']) return `/trainings/${data['trainingId']}`;
+  if (data['matchId']) return `/matches/${data['matchId']}`;
+  return undefined; // los mensajes de prueba de la consola de Firebase no llevan ninguno
+}
+
 /** Todo lo de los avisos push: el permiso, el token y los mensajes que llegan. */
 @Injectable({ providedIn: 'root' })
 export class PushService {
@@ -120,16 +127,15 @@ export class PushService {
           kind: 'push',
           title: message.notification?.title,
           text: message.notification?.body ?? '',
-          trainingId: message.data?.['trainingId'],
+          page: pageOf(message.data),
         }),
       ),
     );
 
-    // Al tocar un aviso del sistema, el service worker nos dice qué entrenamiento abrir
+    // Al tocar un aviso del sistema, el service worker nos pasa los datos del aviso
     navigator.serviceWorker.addEventListener('message', (event) => {
-      if (event.data?.type === 'open-training') {
-        this.router.navigate(['/trainings', event.data.trainingId]);
-      }
+      const page = event.data?.type === 'open-notice' ? pageOf(event.data.notice) : undefined;
+      if (page) this.router.navigateByUrl(page);
     });
   }
 

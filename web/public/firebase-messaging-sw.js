@@ -1,29 +1,30 @@
 // Service worker de los avisos push. El navegador lo mantiene aunque la web esté cerrada.
 // Cuando llega un aviso y la web no está a la vista, Firebase lo enseña como aviso del sistema.
 
-// Al tocar el aviso se abre su entrenamiento. Tiene que ir antes de cargar Firebase:
+// Al tocar el aviso se abre su entrenamiento o su partido. Tiene que ir antes de cargar Firebase:
 // así se ejecuta primero y Firebase no se queda con el clic.
 self.addEventListener('notificationclick', (event) => {
   // Firebase guarda el mensaje completo dentro del aviso, en FCM_MSG
-  const trainingId = event.notification.data?.FCM_MSG?.data?.trainingId;
-  if (!trainingId) return;
+  const notice = event.notification.data?.FCM_MSG?.data;
+  if (!notice?.trainingId && !notice?.matchId) return;
 
   event.stopImmediatePropagation();
   event.notification.close();
-  event.waitUntil(openTraining(trainingId));
+  event.waitUntil(openPage(notice));
 });
 
-async function openTraining(trainingId) {
+async function openPage(notice) {
   const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
   // Las animaciones van en un iframe y también cuentan como ventana: buscamos la página
   const app = windows.find((client) => client.frameType === 'top-level');
 
   if (app) {
-    // La web ya está abierta: la ponemos delante y le decimos qué entrenamiento abrir
+    // La web ya está abierta: la ponemos delante y le pasamos los datos del aviso
     await app.focus();
-    app.postMessage({ type: 'open-training', trainingId });
+    app.postMessage({ type: 'open-notice', notice });
   } else {
-    await self.clients.openWindow(`/trainings/${encodeURIComponent(trainingId)}`);
+    const page = notice.trainingId ? `/trainings/${notice.trainingId}` : `/matches/${notice.matchId}`;
+    await self.clients.openWindow(page);
   }
 }
 

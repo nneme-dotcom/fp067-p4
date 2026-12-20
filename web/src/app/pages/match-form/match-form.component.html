@@ -1,0 +1,73 @@
+<h2 class="section-title mb-4">{{ id() ? 'Edit match' : 'New match' }}</h2>
+
+@if (loading()) {
+  <p role="status">Loading match…</p>
+} @else if (id() && !match()) {
+  <p class="alert alert-danger" role="alert">
+    {{ matchesFailed() ? 'The match could not be loaded. Check your connection and reload the page.' : 'This match does not exist.' }}
+  </p>
+} @else {
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+    <div class="row g-4">
+      <section class="col-lg-6" aria-labelledby="details-title">
+        <div class="card p-3">
+          <h3 id="details-title" class="part-title">Details</h3>
+          <div class="row g-3">
+            <div class="col-sm-8">
+              <label for="opponent" class="form-label">Opponent</label>
+              <input id="opponent" type="text" class="form-control" formControlName="opponent" autocomplete="off" required />
+            </div>
+            <div class="col-sm-4">
+              <label for="side" class="form-label">Home or away</label>
+              <select id="side" class="form-select" formControlName="side">
+                <option value="home">Home</option>
+                <option value="away">Away</option>
+              </select>
+            </div>
+            <div class="col-6">
+              <label for="match-date" class="form-label">Date</label>
+              <input id="match-date" type="date" class="form-control" formControlName="date" required />
+            </div>
+            <div class="col-6">
+              <label for="match-time" class="form-label">Time (optional)</label>
+              <input id="match-time" type="time" class="form-control" formControlName="time" />
+            </div>
+            <div class="col-12">
+              <label for="match-place" class="form-label">Place (optional)</label>
+              <input id="match-place" type="text" class="form-control" formControlName="place" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="col-lg-6" aria-labelledby="players-title">
+        <div class="card p-3">
+          <h3 id="players-title" class="part-title">Called players <span class="part-count">{{ calledIds().length }}</span></h3>
+          @if (playersFailed()) {
+            <p class="alert alert-danger mb-0" role="alert">The players could not be loaded. Check your connection and reload the page.</p>
+          } @else if (players(); as list) {
+            <app-player-picker [players]="list" [(calledIds)]="calledIds" />
+          } @else {
+            <p class="mb-0" role="status">Loading players…</p>
+          }
+        </div>
+      </section>
+    </div>
+
+    @if (submitted() && form.invalid) {
+      <p class="alert alert-danger mt-4 mb-0" role="alert">Enter the opponent and a valid date. Texts can have up to 80 letters.</p>
+    }
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+      <button type="submit" class="btn btn-eagles btn-touch" [disabled]="saving()">
+        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>{{ saving() ? 'Saving…' : 'Save match' }}
+      </button>
+      <a class="btn btn-outline-secondary btn-touch" [routerLink]="id() ? ['/matches', id()] : '/calendar'">Cancel</a>
+      @if (id()) {
+        <button type="button" class="btn btn-outline-danger btn-touch ms-auto" [disabled]="saving()" (click)="remove()">
+          <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
+        </button>
+      }
+    </div>
+  </form>
+}

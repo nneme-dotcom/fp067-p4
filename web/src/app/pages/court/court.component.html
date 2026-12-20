@@ -9,12 +9,13 @@
 
   <!-- Dos columnas y dos filas; con más de cuatro drills, la cuadrícula se desplaza -->
   <div class="training-grid" [class.one-row]="drills().length <= 2" [class.single]="drills().length === 1">
-    @for (drill of drills(); track drill.id; let i = $index) {
+    @for (item of drills(); track $index; let i = $index) {
+      @let drill = item.drill;
       <article class="training-drill" [attr.aria-labelledby]="'training-drill-' + drill.id">
         <div class="drill-head">
           <span class="drill-number" aria-hidden="true">{{ i + 1 }}</span>
           <h3 [id]="'training-drill-' + drill.id" class="drill-name mb-0">{{ drill.name }}</h3>
-          <span class="drill-meta">{{ drill.players }} players · {{ drill.space }}</span>
+          <span class="drill-meta">{{ item.minutes }} min · {{ drill.players }} players · {{ drill.space }}</span>
         </div>
 
         <div class="drill-body">

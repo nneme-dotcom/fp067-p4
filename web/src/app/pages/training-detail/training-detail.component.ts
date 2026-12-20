@@ -1,16 +1,15 @@
 import { DatePipe } from '@angular/common';
-import { Component, computed, inject, input, signal } from '@angular/core';
-import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { catchError, of, startWith, switchMap } from 'rxjs';
+import { ResponsesComponent } from '../../components/responses/responses.component';
+import { totalMinutes } from '../../models/training';
 import { DrillsService } from '../../services/drills.service';
-import { PlayersService } from '../../services/players.service';
 import { TrainingsService } from '../../services/trainings.service';
 
-/** Un entrenamiento: sus datos, sus drills y quién va, en tiempo real. */
+/** Un entrenamiento: sus datos, sus drills y quién va. */
 @Component({
   selector: 'app-training-detail',
-  imports: [DatePipe, RouterLink],
+  imports: [DatePipe, RouterLink, ResponsesComponent],
   templateUrl: './training-detail.component.html',
   styleUrl: './training-detail.component.scss',
 })
@@ -20,7 +19,6 @@ export class TrainingDetailComponent {
 
   private readonly service = inject(TrainingsService);
   private readonly allDrills = inject(DrillsService).drills;
-  private readonly allPlayers = inject(PlayersService).players;
 
   protected readonly trainings = this.service.trainings;
   protected readonly failed = this.service.failed;
@@ -30,47 +28,12 @@ export class TrainingDetailComponent {
   protected readonly drills = computed(() => {
     const all = this.allDrills();
     if (!all) return null;
-    return (this.training()?.drillIds ?? []).map((id) => ({ id, drill: all.find((d) => d.id === id) }));
-  });
-
-  protected readonly responsesFailed = signal(false);
-
-  /** Las respuestas. Si se abre otro entrenamiento, se deja de escuchar el anterior. */
-  private readonly responses = toSignal(
-    toObservable(this.id).pipe(
-      switchMap((id) => {
-        this.responsesFailed.set(false);
-        return this.service.watchResponses(id).pipe(
-          startWith(null),
-          catchError((err) => {
-            console.error('Could not read the responses:', err);
-            this.responsesFailed.set(true);
-            return of(null);
-          }),
-        );
-      }),
-    ),
-    { initialValue: null },
-  );
-
-  /** Las convocadas en tres grupos. Es null mientras se cargan los datos. */
-  protected readonly groups = computed(() => {
-    const responses = this.responses();
-    const players = this.allPlayers();
-    if (!responses || !players) return null;
-
-    // Solo cuentan las convocadas: si alguien contestó y ya no lo está, no sale
-    const called = (this.training()?.calledIds ?? []).map((id) => ({
-      id,
-      player: players.find((player) => player.id === id),
-      // Sin documento de respuesta = sin contestar
-      answer: responses.find((response) => response.id === id)?.answer,
+    const training = this.training();
+    return (training?.drillIds ?? []).map((id, i) => ({
+      drill: all.find((d) => d.id === id),
+      minutes: training?.drillMinutes[i],
     }));
-
-    return [
-      { name: 'Going', kind: 'going', icon: 'bi-check-circle-fill', players: called.filter((c) => c.answer === 'going') },
-      { name: "Can't go", kind: 'not-going', icon: 'bi-x-circle-fill', players: called.filter((c) => c.answer === 'notGoing') },
-      { name: 'No answer yet', kind: 'waiting', icon: 'bi-hourglass-split', players: called.filter((c) => !c.answer) },
-    ];
   });
+
+  protected readonly total = computed(() => totalMinutes(this.training()?.drillMinutes ?? []));
 }

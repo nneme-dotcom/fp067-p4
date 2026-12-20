@@ -4,72 +4,180 @@
   color: var(--eagles-text-soft);
 }
 
-.month {
-  margin-bottom: 0.6rem;
-  font-family: var(--eagles-font-display);
-  font-size: 1.15rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  color: var(--eagles-accent);
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
 }
 
-.match {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  width: 100%;
-  padding: 0.75rem 1rem;
+.step {
+  width: var(--eagles-touch);
+  height: var(--eagles-touch);
   border: 0;
   border-radius: var(--eagles-radius);
   background: var(--eagles-surface-alt);
-  text-align: left;
+  color: var(--eagles-accent);
+
+  &:hover { background: var(--eagles-surface-hover); }
+}
+
+.period {
+  flex: 1;
+  min-width: 9rem;
+  margin: 0 0.5rem;
+  font-family: var(--eagles-font-display);
+  font-size: 1.75rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+}
+
+/* Los dos botones de la vista, juntos: el elegido va en lima */
+.views {
+  display: flex;
+  padding: 2px;
+  border-radius: var(--eagles-radius);
+  background: var(--eagles-surface-alt);
+
+  button {
+    min-height: calc(var(--eagles-touch) - 4px);
+    padding: 0 1rem;
+    border: 0;
+    border-radius: calc(var(--eagles-radius) - 2px);
+    background: transparent;
+    font-weight: 600;
+    color: var(--eagles-text-soft);
+
+    &[aria-pressed='true'] {
+      background: var(--eagles-lime);
+      color: var(--eagles-on-lime);
+    }
+  }
+}
+
+.step:focus-visible,
+.views button:focus-visible,
+.event:focus-visible {
+  outline: 2px solid var(--eagles-accent);
+  outline-offset: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+  margin: 0;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  min-height: 6.5rem;
+  padding: 0.4rem;
+  border: 1px solid var(--eagles-line);
+  border-radius: 0.5rem;
+  background: var(--eagles-surface);
+
+  &.outside { opacity: 0.45; }
+  &.today { border-color: var(--eagles-accent); }
+}
+
+.week .cell { min-height: 16rem; }
+
+.day {
+  display: flex;
+  align-items: baseline;
+  gap: 0.35rem;
+  font-family: var(--eagles-font-display);
+  line-height: 1;
+}
+
+.day-number { font-size: 1.4rem; color: var(--eagles-accent); }
+.day-name { order: 1; font-size: 0.95rem; letter-spacing: 0.06em; color: var(--eagles-text-soft); }
+
+/* El entrenamiento, con una raya lima; el partido, entero en lima */
+.event {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.35rem 0.5rem;
+  border-left: 3px solid var(--eagles-accent);
+  border-radius: 0.4rem;
+  background: var(--eagles-surface-alt);
+  font-size: 0.8rem;
+  line-height: 1.25;
+  text-decoration: none;
+  overflow-wrap: anywhere;
   color: var(--eagles-text);
 
   &:hover { background: var(--eagles-surface-hover); }
 
-  &:focus-visible {
-    outline: 2px solid var(--eagles-accent);
-    outline-offset: 2px;
-  }
-}
-
-.day {
-  display: grid;
-  min-width: 3rem;
-  text-align: center;
-  font-family: var(--eagles-font-display);
-  line-height: 1;
-  color: var(--eagles-accent);
-}
-
-.day-number { font-size: 2.2rem; }
-.day-name { font-size: 1rem; letter-spacing: 0.06em; }
-
-.info {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.name { font-weight: 600; }
-
-.meta {
-  font-size: 0.85rem;
-  color: var(--eagles-text-soft);
-}
-
-/* En casa, en lima; fuera, solo con el borde */
-.side {
-  padding: 0.15rem 0.7rem;
-  border: 1px solid var(--eagles-text-muted);
-  border-radius: 999px;
-  font-size: 0.8rem;
-  font-weight: 600;
-
-  &.home {
+  &.match {
     border-color: var(--eagles-lime);
     background: var(--eagles-lime);
     color: var(--eagles-on-lime);
+
+    .event-time,
+    .event-meta { color: inherit; }
+  }
+}
+
+.event-time { font-size: 0.75rem; color: var(--eagles-text-soft); }
+.event-title { font-weight: 600; }
+.event-meta { font-size: 0.75rem; color: var(--eagles-text-soft); }
+
+/* En el mes no caben más detalles: están en la semana y en la página de cada uno */
+.grid:not(.week) .event-meta { display: none; }
+
+.agenda { display: none; }
+
+@media (max-width: 767.98px) {
+  /* Mes: cada día solo lleva una marca por entrenamiento o partido, y debajo va la lista */
+  .grid:not(.week) {
+    gap: 0.2rem;
+
+    .cell { min-height: 3.6rem; padding: 0.25rem; align-items: center; }
+    .day { flex-direction: column; align-items: center; gap: 0.1rem; }
+    .day-name { order: 0; font-size: 0.7rem; }
+
+    .event {
+      width: 1.4rem;
+      height: 0.4rem;
+      padding: 0;
+      border: 0;
+      border-radius: 999px;
+      background: var(--eagles-text-muted);
+      pointer-events: none;
+
+      &.match { background: var(--eagles-accent); }
+      > * { display: none; }
+    }
+  }
+
+  .agenda {
+    display: grid;
+    gap: 0.4rem;
+    margin-top: 1rem;
+  }
+
+  .agenda-day {
+    margin: 0.5rem 0 0;
+    font-family: var(--eagles-font-display);
+    font-size: 1.15rem;
+    font-weight: 400;
+    letter-spacing: 0.06em;
+    color: var(--eagles-accent);
+  }
+
+  .agenda .event { padding: 0.6rem 0.8rem; font-size: 0.95rem; }
+
+  /* Semana: un día por fila */
+  .week {
+    grid-template-columns: minmax(0, 1fr);
+
+    .cell { min-height: 0; }
+    .event { font-size: 0.95rem; }
   }
 }

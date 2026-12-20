@@ -29,7 +29,7 @@
                 <span class="name">{{ training.title }}</span>
                 <span class="meta">{{ date | date: 'EEE, MMM d · h:mm a' }} · {{ training.place }}</span>
                 <span class="meta">
-                  {{ training.drillIds.length }} {{ training.drillIds.length === 1 ? 'drill' : 'drills' }} ·
+                  {{ training.drillIds.length }} {{ training.drillIds.length === 1 ? 'drill' : 'drills' }} · {{ minutes(training) }} min ·
                   {{ training.calledIds.length }} called
                 </span>
               </span>

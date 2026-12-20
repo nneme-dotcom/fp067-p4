@@ -27,47 +27,27 @@
   </header>
 
   <div class="row g-4">
-    <!-- Quién va: cambia solo, sin recargar la página -->
     <section class="col-lg-7" aria-labelledby="responses-title">
       <h3 id="responses-title" class="section-title mb-3">Responses</h3>
 
-      @if (responsesFailed()) {
-        <p class="alert alert-danger" role="alert">The responses could not be loaded. Check your connection and reload the page.</p>
-      } @else if (groups(); as list) {
-        <div class="groups" aria-live="polite">
-          @for (group of list; track group.kind) {
-            <div class="card group" [class]="group.kind">
-              <h4 class="group-title">
-                <i class="bi" [class]="group.icon" aria-hidden="true"></i>
-                <span>{{ group.name }}</span>
-                <span class="group-count">{{ group.players.length }}</span>
-              </h4>
-              <ul class="list-unstyled mb-0">
-                @for (item of group.players; track item.id) {
-                  <li>
-                    <span class="number">{{ item.player?.number }}</span>{{ item.player?.name ?? 'Unknown player' }}
-                  </li>
-                } @empty {
-                  <li class="nobody">Nobody</li>
-                }
-              </ul>
-            </div>
-          }
-        </div>
-      } @else {
-        <p role="status">Loading responses…</p>
-      }
+      <app-responses kind="trainings" [id]="t.id" [calledIds]="t.calledIds" />
     </section>
 
     <section class="col-lg-5" aria-labelledby="training-drills-title">
-      <h3 id="training-drills-title" class="section-title mb-3">Drills</h3>
+      <h3 id="training-drills-title" class="section-title mb-3">
+        Drills
+        @if (t.drillIds.length) {
+          <span class="total">{{ total() }} min</span>
+        }
+      </h3>
       <ol class="list-unstyled d-grid gap-2">
-        @for (item of drills(); track item.id; let i = $index) {
+        @for (item of drills(); track $index; let i = $index) {
           <li>
             @if (item.drill; as drill) {
               <a class="drill" routerLink="/drills" [queryParams]="{ drill: drill.id }">
                 <span class="number">{{ i + 1 }}</span>
                 <span class="flex-fill">{{ drill.name }}</span>
+                <span class="minutes">{{ item.minutes }} min</span>
                 <i class="bi bi-chevron-right" aria-hidden="true"></i>
               </a>
             } @else {

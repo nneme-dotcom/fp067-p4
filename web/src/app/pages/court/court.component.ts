@@ -28,7 +28,10 @@ export class CourtComponent {
   /** Los drills en el orden del entrenamiento. Si uno se ha retirado, no sale. */
   protected readonly drills = computed(() =>
     (this.training()?.drillIds ?? [])
-      .map((id) => this.allDrills()?.find((drill) => drill.id === id))
-      .filter((drill): drill is Drill => !!drill),
+      .map((id, i) => ({
+        drill: this.allDrills()?.find((drill) => drill.id === id),
+        minutes: this.training()?.drillMinutes[i],
+      }))
+      .filter((item): item is { drill: Drill; minutes: number } => !!item.drill),
   );
 }

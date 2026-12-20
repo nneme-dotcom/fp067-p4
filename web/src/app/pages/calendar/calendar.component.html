@@ -1,90 +1,76 @@
-<div class="d-flex align-items-center justify-content-between gap-2 mb-4">
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
   <h2 class="section-title mb-0">Calendar</h2>
-  <button type="button" class="btn btn-eagles btn-touch" [disabled]="saving()" (click)="open()">
-    <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New match
-  </button>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-eagles btn-touch" routerLink="/trainings/new">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New training
+    </a>
+    <a class="btn btn-eagles btn-touch" routerLink="/matches/new">
+      <i class="bi bi-plus-lg me-1" aria-hidden="true"></i>New match
+    </a>
+  </div>
 </div>
 
-@if (editing()) {
-  <form class="card p-3 mb-4" [formGroup]="form" (ngSubmit)="save()" novalidate aria-labelledby="match-title">
-    <h3 id="match-title" class="month">{{ editing() === 'new' ? 'New match' : 'Edit match' }}</h3>
-    <div class="row g-3">
-      <div class="col-sm-6">
-        <label for="opponent" class="form-label">Opponent</label>
-        <input id="opponent" type="text" class="form-control" formControlName="opponent" autocomplete="off" required />
-      </div>
-      <div class="col-sm-6">
-        <label for="side" class="form-label">Home or away</label>
-        <select id="side" class="form-select" formControlName="side">
-          <option value="home">Home</option>
-          <option value="away">Away</option>
-        </select>
-      </div>
-      <div class="col-6 col-sm-3">
-        <label for="match-date" class="form-label">Date</label>
-        <input id="match-date" type="date" class="form-control" formControlName="date" required />
-      </div>
-      <div class="col-6 col-sm-3">
-        <label for="match-time" class="form-label">Time (optional)</label>
-        <input id="match-time" type="time" class="form-control" formControlName="time" />
-      </div>
-      <div class="col-sm-6">
-        <label for="match-place" class="form-label">Place (optional)</label>
-        <input id="match-place" type="text" class="form-control" formControlName="place" />
-      </div>
-    </div>
-
-    @if (submitted() && form.invalid) {
-      <p class="alert alert-danger mt-3 mb-0" role="alert">Enter the opponent and a valid date. Texts can have up to 80 letters.</p>
-    }
-
-    <div class="d-flex flex-wrap gap-2 mt-3">
-      <button type="submit" class="btn btn-eagles btn-touch" [disabled]="saving()">
-        <i class="bi bi-check-lg me-1" aria-hidden="true"></i>{{ saving() ? 'Saving…' : 'Save match' }}
-      </button>
-      <button type="button" class="btn btn-outline-secondary btn-touch" (click)="close()">Cancel</button>
-      @if (editing() !== 'new') {
-        <button type="button" class="btn btn-outline-danger btn-touch ms-auto" [disabled]="saving()" (click)="remove()">
-          <i class="bi bi-trash me-1" aria-hidden="true"></i>Delete
-        </button>
-      }
-    </div>
-  </form>
-}
-
-@if (matches() === null) {
+@if (loading()) {
   <p class="empty" role="status">Loading calendar…</p>
 } @else if (failed()) {
   <p class="alert alert-danger" role="alert">
     The calendar could not be loaded. Check your connection and reload the page.
   </p>
 } @else {
-  @for (month of months(); track month.name) {
-    <section class="mb-4" [attr.aria-label]="month.name">
-      <h3 class="month">{{ month.name }}</h3>
-      <ul class="list-unstyled d-grid gap-2 mb-0">
-        @for (match of month.matches; track match.id) {
-          <li>
-            <!-- Al pulsar un partido se abre el formulario con sus datos. Mientras se guarda otro, hay que esperar -->
-            <button type="button" class="match" [disabled]="saving()" (click)="open(match)">
-              <span class="day">
-                <span class="day-number">{{ format(match, 'd') }}</span>
-                <span class="day-name">{{ format(match, 'EEE') }}</span>
-              </span>
-              <span class="info">
-                <span class="name">{{ match.home ? 'vs' : 'at' }} {{ match.opponent }}</span>
-                <span class="meta">
-                  {{ match.time ? format(match, 'h:mm a') : 'Time to be confirmed' }}{{ match.place ? ' · ' + match.place : '' }}
-                </span>
-              </span>
-              <span class="side" [class.home]="match.home">{{ match.home ? 'Home' : 'Away' }}</span>
-              <i class="bi bi-pencil-square" aria-hidden="true"></i>
-            </button>
-          </li>
+  <div class="toolbar">
+    <button type="button" class="step" [attr.aria-label]="isWeek() ? 'Previous week' : 'Previous month'" (click)="move(-1)">
+      <i class="bi bi-chevron-left" aria-hidden="true"></i>
+    </button>
+    <button type="button" class="step" [attr.aria-label]="isWeek() ? 'Next week' : 'Next month'" (click)="move(1)">
+      <i class="bi bi-chevron-right" aria-hidden="true"></i>
+    </button>
+    <h3 class="period" aria-live="polite">{{ title() }}</h3>
+    <button type="button" class="btn btn-outline-eagles btn-touch" (click)="show(today)">Today</button>
+    <div class="views" role="group" aria-label="View">
+      <button type="button" [attr.aria-pressed]="isWeek()" (click)="show(shown(), 'week')">Week</button>
+      <button type="button" [attr.aria-pressed]="!isWeek()" (click)="show(shown(), 'month')">Month</button>
+    </div>
+  </div>
+
+  <ol class="grid list-unstyled" [class.week]="isWeek()">
+    @for (item of days(); track item.day) {
+      <li class="cell" [class.outside]="item.outside" [class.today]="item.day === today">
+        <span class="day">
+          <span class="day-name">{{ item.date | date: 'EEE' }}</span>
+          <span class="day-number">{{ item.date | date: 'd' }}</span>
+        </span>
+        @for (event of item.events; track event.page[1]) {
+          <ng-container [ngTemplateOutlet]="eventLink" [ngTemplateOutletContext]="{ $implicit: event }" />
         }
-      </ul>
-    </section>
-  } @empty {
-    <p class="empty">There are no matches yet. Add the first one with “New match”.</p>
+      </li>
+    }
+  </ol>
+
+  <!-- En el móvil, la cuadrícula del mes solo marca los días: los detalles van en esta lista -->
+  @if (!isWeek()) {
+    <div class="agenda">
+      @for (item of agenda(); track item.day) {
+        <h4 class="agenda-day">{{ item.date | date: 'EEE, MMM d' }}</h4>
+        @for (event of item.events; track event.page[1]) {
+          <ng-container [ngTemplateOutlet]="eventLink" [ngTemplateOutletContext]="{ $implicit: event }" />
+        }
+      } @empty {
+        <p class="empty">Nothing this month.</p>
+      }
+    </div>
   }
 }
+
+<!-- Un entrenamiento o un partido. Al pulsarlo se abre su página -->
+<ng-template #eventLink let-event>
+  <a class="event" [class.match]="event.kind === 'match'" [routerLink]="event.page">
+    <span class="event-time">
+      @if (event.kind === 'match') {
+        <i class="bi bi-trophy-fill" aria-hidden="true"></i> Match ·
+      }
+      {{ event.time }}
+    </span>
+    <span class="event-title">{{ event.title }}</span>
+    <span class="event-meta">{{ event.place }} · {{ event.called ? event.called + ' called' : 'Nobody called yet' }}</span>
+  </a>
+</ng-template>

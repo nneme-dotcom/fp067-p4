@@ -18,11 +18,13 @@ export class MatchesService {
   /** Los partidos por fecha, siempre al día. Es null mientras se cargan. */
   readonly matches = toSignal(this.watchMatches(), { initialValue: null });
 
-  /** Guarda un partido. Sin id, crea uno nuevo. */
-  async save(id: string | null, { time, place, ...rest }: MatchData): Promise<void> {
+  /** Guarda un partido y devuelve su id. Si no tiene id, crea uno nuevo. */
+  async save(id: string | undefined, { time, place, ...rest }: MatchData): Promise<string> {
     // La hora y el lugar vacíos no se guardan
     const data = { ...rest, ...(time ? { time } : {}), ...(place ? { place } : {}) };
-    await withTimeout(this.run(() => setDoc(id ? doc(this.matchesRef, id) : doc(this.matchesRef), data)));
+    const ref = id ? doc(this.matchesRef, id) : doc(this.matchesRef);
+    await withTimeout(this.run(() => setDoc(ref, data)));
+    return ref.id;
   }
 
   async remove(id: string): Promise<void> {

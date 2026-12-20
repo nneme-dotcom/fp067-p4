@@ -14,10 +14,10 @@ import {
   updateDoc,
 } from '@angular/fire/firestore';
 import { Observable, catchError, of } from 'rxjs';
-import { Training, TrainingData, TrainingResponse } from '../models/training';
+import { Training, TrainingData } from '../models/training';
 import { withTimeout } from '../timeout';
 
-/** Leer, crear y editar los entrenamientos, y leer las respuestas de las jugadoras. */
+/** Leer, crear y editar los entrenamientos. */
 @Injectable({ providedIn: 'root' })
 export class TrainingsService {
   private readonly firestore = inject(Firestore);
@@ -54,14 +54,6 @@ export class TrainingsService {
       updatedAt: serverTimestamp(),
     };
     await withTimeout(this.run(() => updateDoc(doc(this.firestore, 'trainings', id), changes)));
-  }
-
-  /** Las respuestas de un entrenamiento, en tiempo real. */
-  watchResponses(trainingId: string): Observable<TrainingResponse[]> {
-    return this.run(() => {
-      const responsesRef = collection(this.firestore, 'trainings', trainingId, 'responses');
-      return collectionData(responsesRef, { idField: 'id' }) as Observable<TrainingResponse[]>;
-    });
   }
 
   private watchTrainings(): Observable<Training[]> {

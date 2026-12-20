@@ -4,6 +4,8 @@ import { CalendarComponent } from './pages/calendar/calendar.component';
 import { CourtComponent } from './pages/court/court.component';
 import { LibraryComponent } from './pages/library/library.component';
 import { LoginComponent } from './pages/login/login.component';
+import { MatchDetailComponent } from './pages/match-detail/match-detail.component';
+import { MatchFormComponent } from './pages/match-form/match-form.component';
 import { TrainingDetailComponent } from './pages/training-detail/training-detail.component';
 import { TrainingFormComponent } from './pages/training-form/training-form.component';
 import { TrainingsComponent } from './pages/trainings/trainings.component';
@@ -17,8 +19,8 @@ const coachOnly: CanActivateFn = async (_route, state) => {
   return auth.signedIn() || router.createUrlTree(['/login'], { queryParams: { returnUrl: state.url } });
 };
 
-/** El formulario pregunta antes de salir si hay cambios sin guardar. */
-const askBeforeLeaving = (form: TrainingFormComponent) => form.canLeave();
+/** Los formularios preguntan antes de salir si hay cambios sin guardar. */
+const askBeforeLeaving = (form: TrainingFormComponent | MatchFormComponent) => form.canLeave();
 
 const TEAM = 'VBE Eagles Echternach';
 
@@ -31,10 +33,20 @@ export const routes: Routes = [
     children: [
       { path: '', component: TrainingsComponent, title: `Trainings · ${TEAM}` },
       { path: 'new', component: TrainingFormComponent, title: `New training · ${TEAM}`, canDeactivate: [askBeforeLeaving] },
-      // Esta es la página que se abre al tocar un aviso
+      // Las páginas de un entrenamiento y de un partido son las que se abren al tocar un aviso
       { path: ':id', component: TrainingDetailComponent, title: `Training · ${TEAM}` },
       { path: ':id/edit', component: TrainingFormComponent, title: `Edit training · ${TEAM}`, canDeactivate: [askBeforeLeaving] },
       { path: ':id/court', component: CourtComponent, title: `Court view · ${TEAM}` },
+    ],
+  },
+  {
+    path: 'matches',
+    canActivate: [coachOnly],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: '/calendar' },
+      { path: 'new', component: MatchFormComponent, title: `New match · ${TEAM}`, canDeactivate: [askBeforeLeaving] },
+      { path: ':id', component: MatchDetailComponent, title: `Match · ${TEAM}` },
+      { path: ':id/edit', component: MatchFormComponent, title: `Edit match · ${TEAM}`, canDeactivate: [askBeforeLeaving] },
     ],
   },
   { path: 'calendar', component: CalendarComponent, title: `Calendar · ${TEAM}`, canActivate: [coachOnly] },

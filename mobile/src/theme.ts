@@ -63,6 +63,7 @@ export function makeStyles<T>(create: (colors: Colors) => T) {
 // Un color por tipo de drill para la franja de las tarjetas.
 // Todos salen de la misma gama (lima, verdes y grises) para no romper la identidad negro + lima.
 export const groupColors: Record<DrillGroup, string> = {
+  'Warm-up': '#a0a6a6',
   Pepper: '#cddc39',
   'Ball control': '#8bc34a',
   'Serve and receive': '#e6ee9c',
@@ -71,7 +72,7 @@ export const groupColors: Record<DrillGroup, string> = {
 };
 
 // Orden en el que salen los grupos en la lista.
-export const groupOrder: DrillGroup[] = ['Pepper', 'Ball control', 'Serve and receive', 'Attack and defense', 'Game'];
+export const groupOrder: DrillGroup[] = ['Warm-up', 'Pepper', 'Ball control', 'Serve and receive', 'Attack and defense', 'Game'];
 
 // Ancho máximo del contenido en una columna. En el móvil no se nota;
 // en la web de escritorio evita que todo ocupe la pantalla entera.

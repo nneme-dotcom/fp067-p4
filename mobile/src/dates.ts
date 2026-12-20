@@ -15,3 +15,6 @@ export function matchDate(match: Match, options: Intl.DateTimeFormatOptions) {
   // Sin hora se pone el mediodía: así el día es el mismo en cualquier zona horaria.
   return new Date(`${match.date}T${match.time ?? '12:00'}:00`).toLocaleString('en-US', options);
 }
+
+/** El rival, como se dice en los calendarios: «vs» en casa y «at» fuera. */
+export const matchName = (match: Match) => `${match.home ? 'vs' : 'at'} ${match.opponent}`;

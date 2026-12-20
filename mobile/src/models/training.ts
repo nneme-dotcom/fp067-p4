@@ -11,9 +11,8 @@ export interface Training {
   notes?: string;
   /** Ids de los drills, en el orden en que se hacen. */
   drillIds: string[];
+  /** Los minutos de cada drill, en el mismo orden. */
+  drillMinutes: number[];
   /** Ids de las jugadoras convocadas. */
   calledIds: string[];
 }
-
-/** Respuesta de una jugadora. Si no hay documento en `responses`, todavía no ha contestado. */
-export type Answer = 'going' | 'notGoing';

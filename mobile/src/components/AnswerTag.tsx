@@ -1,7 +1,7 @@
-// Etiqueta con la respuesta de la jugadora a un entrenamiento.
+// Etiqueta con la respuesta de la jugadora a una convocatoria.
 import { StyleSheet, Text, View } from 'react-native';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { Answer } from '../models/training';
+import { Answer } from '../models/callUp';
 import { fonts, makeStyles, sizes, useColors } from '../theme';
 
 export default function AnswerTag({ answer }: { answer: Answer | null }) {

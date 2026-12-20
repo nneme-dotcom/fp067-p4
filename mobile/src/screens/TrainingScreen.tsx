@@ -1,22 +1,27 @@
-// Un entrenamiento: fecha, lugar, notas, sus drills en orden y los botones para decir si voy o no.
+// Un entrenamiento: fecha, lugar, notas, los botones para decir si voy o no y, al aceptar, sus drills en orden.
 // Es la pantalla que se abre al tocar un aviso.
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Ionicons from '@expo/vector-icons/Ionicons';
+import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
 import { Drill } from '../models/drill';
-import { Answer, Training } from '../models/training';
+import { Answer } from '../models/callUp';
+import { Training } from '../models/training';
 import { getDrill } from '../services/drills';
-import { getAnswer, getTraining, saveAnswer } from '../services/trainings';
+import { playsThatWeek } from '../services/matches';
+import { getAnswer } from '../services/responses';
+import { getTraining } from '../services/trainings';
 import { usePlayer } from '../PlayerContext';
 import { formatDay, formatTime } from '../dates';
-import AnswerTag from '../components/AnswerTag';
+import { toDay } from '../days';
+import AnswerBar from '../components/AnswerBar';
 import DrillCard from '../components/DrillCard';
+import Fact from '../components/Fact';
 import Message from '../components/Message';
-import { feedback } from '../components/feedback';
 import { fonts, makeStyles, MAX_WIDTH, sizes, useColors } from '../theme';
+
+// Un drill del entrenamiento, con sus minutos.
+type Item = { drill: Drill; minutes: number };
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Training'>;
 
@@ -28,15 +33,13 @@ export default function TrainingScreen({ route, navigation }: Props) {
   const playerId = player?.id;
 
   const [training, setTraining] = useState<Training | null>(null);
-  const [drills, setDrills] = useState<Drill[]>([]);
+  const [drills, setDrills] = useState<Item[]>([]);
   const [answer, setAnswer] = useState<Answer | null>(null);
+  // true si ha aceptado un partido de esa semana: también puede ver los drills.
+  const [plays, setPlays] = useState(false);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState(false);
-  // La respuesta que se está guardando (para bloquear los botones) y si ha fallado al guardar.
-  const [saving, setSaving] = useState<Answer | null>(null);
-  const [saveError, setSaveError] = useState(false);
-  const insets = useSafeAreaInsets();
   // Número de la última lectura. Si empieza otra, el resultado de la anterior se descarta.
   const lastLoad = useRef(0);
 
@@ -45,13 +48,15 @@ export default function TrainingScreen({ route, navigation }: Props) {
     try {
       const found = await getTraining(id);
       const list = await Promise.all((found?.drillIds ?? []).map((drillId) => getDrill(drillId)));
-      const saved = found && playerId ? await getAnswer(id, playerId) : null;
+      const saved = found && playerId ? await getAnswer('trainings', id, playerId) : null;
+      const match = found && playerId ? await playsThatWeek(toDay(found.date.toDate()), playerId) : false;
       if (thisLoad !== lastLoad.current) return;
 
       setTraining(found);
       // getDrill devuelve null si el drill está retirado o ya no existe: esos no se enseñan.
-      setDrills(list.filter((drill) => drill !== null));
+      setDrills(list.flatMap((drill, i) => (drill ? [{ drill, minutes: found?.drillMinutes[i] ?? 0 }] : [])));
       setAnswer(saved);
+      setPlays(match);
       setError(false);
     } catch {
       if (thisLoad !== lastLoad.current) return;
@@ -81,19 +86,10 @@ export default function TrainingScreen({ route, navigation }: Props) {
     load();
   }
 
-  async function respond(next: Answer) {
-    if (!playerId) return;
-    setSaving(next);
-    setSaveError(false);
-    try {
-      await saveAnswer(id, playerId, next);
-      setAnswer(next);
-      // Se vuelve a leer: una lectura empezada antes de guardar traería la respuesta anterior.
-      load();
-    } catch {
-      setSaveError(true);
-    }
-    setSaving(null);
+  function answered(next: Answer) {
+    setAnswer(next);
+    // Se vuelve a leer: una lectura empezada antes de guardar traería la respuesta anterior.
+    load();
   }
 
   if (loading) {
@@ -114,13 +110,15 @@ export default function TrainingScreen({ route, navigation }: Props) {
   if (!training) {
     return (
       <View style={styles.center}>
-        <Message icon="calendar-outline" text="This training no longer exists." action="My trainings" onPress={() => navigation.popToTop()} />
+        <Message icon="calendar-outline" text="This training no longer exists." action="My call-ups" onPress={() => navigation.popToTop()} />
       </View>
     );
   }
 
-  // Solo responde quien está convocada (el entrenador puede haberla quitado después del aviso).
+  // Los drills se ven al aceptar el entrenamiento o un partido de esa semana.
   const called = playerId !== undefined && training.calledIds.includes(playerId);
+  const unlocked = (called && answer === 'going') || plays;
+  const total = drills.reduce((sum, { minutes }) => sum + minutes, 0);
 
   return (
     <View style={styles.screen}>
@@ -148,64 +146,31 @@ export default function TrainingScreen({ route, navigation }: Props) {
         <Text style={styles.sectionTitle} accessibilityRole="header">
           Drills
         </Text>
-        {drills.length === 0 ? <Text style={styles.muted}>The coach has not added any drills yet.</Text> : null}
+        {drills.length === 0 ? (
+          <Text style={styles.muted}>The coach has not added any drills yet.</Text>
+        ) : (
+          <Text style={styles.muted}>
+            {drills.length} {drills.length === 1 ? 'drill' : 'drills'} · {total} min
+          </Text>
+        )}
+        {drills.length > 0 && !unlocked ? (
+          <View style={styles.notes}>
+            <Fact
+              icon="lock-closed-outline"
+              text={called ? "Answer “I'm going” to see the drills." : 'Only the players who are going can see the drills.'}
+            />
+          </View>
+        ) : null}
         {/* El mismo drill puede salir dos veces en un entrenamiento, por eso la posición va en la key */}
-        {drills.map((drill, i) => (
-          <DrillCard key={`${i}-${drill.id}`} drill={drill} onPress={() => navigation.navigate('Detail', { id: drill.id })} />
-        ))}
+        {unlocked
+          ? drills.map(({ drill, minutes }, i) => (
+              <DrillCard key={`${i}-${drill.id}`} drill={drill} minutes={minutes} onPress={() => navigation.navigate('Detail', { id: drill.id })} />
+            ))
+          : null}
       </ScrollView>
 
-      {/* Barra fija abajo: mi respuesta y los dos botones */}
-      <View style={[styles.bar, { paddingBottom: 12 + insets.bottom }]}>
-        {called ? (
-          <>
-            <View style={styles.answerRow}>
-              <Text style={styles.muted}>Your answer</Text>
-              <AnswerTag answer={answer} />
-            </View>
-            {saveError ? <Text style={styles.text}>Could not save your answer. Try again.</Text> : null}
-            <View style={styles.buttons}>
-              <AnswerButton text="I'm going" selected={answer === 'going'} saving={saving === 'going'} disabled={saving !== null} onPress={() => respond('going')} />
-              <AnswerButton text="I can't go" selected={answer === 'notGoing'} saving={saving === 'notGoing'} disabled={saving !== null} onPress={() => respond('notGoing')} />
-            </View>
-          </>
-        ) : (
-          <Text style={styles.muted}>{player ? 'You are not called up for this training.' : 'Go to Home and pick your name to answer.'}</Text>
-        )}
-      </View>
+      <AnswerBar kind="trainings" id={id} calledIds={training.calledIds} answer={answer} onSaved={answered} />
     </View>
-  );
-}
-
-// Un dato del entrenamiento con su icono.
-function Fact({ icon, text }: { icon: keyof typeof Ionicons.glyphMap; text: string }) {
-  const styles = useStyles();
-  const colors = useColors();
-  return (
-    <View style={styles.fact}>
-      <Ionicons name={icon} size={18} color={colors.accent} />
-      <Text style={styles.factText}>{text}</Text>
-    </View>
-  );
-}
-
-type AnswerButtonProps = { text: string; selected: boolean; saving: boolean; disabled: boolean; onPress: () => void };
-
-// Botón de respuesta: relleno en lima si es la respuesta actual, solo con borde si no.
-function AnswerButton({ text, selected, saving, disabled, onPress }: AnswerButtonProps) {
-  const styles = useStyles();
-  const colors = useColors();
-  const color = selected ? colors.onLime : colors.accent;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      accessibilityRole="button"
-      aria-selected={selected}
-      style={(s) => [styles.button, selected && styles.buttonSelected, feedback(s)]}
-    >
-      {saving ? <ActivityIndicator color={color} size="small" /> : <Text style={[styles.buttonText, { color }]}>{text}</Text>}
-    </Pressable>
   );
 }
 
@@ -215,25 +180,9 @@ const useStyles = makeStyles((colors) => StyleSheet.create({
   content: { padding: 16, gap: 14, width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center' },
   title: { fontFamily: fonts.title, fontSize: sizes.title, lineHeight: sizes.title + 2, letterSpacing: 1, color: colors.accent },
   facts: { gap: 8 },
-  fact: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  factText: { flex: 1, fontFamily: fonts.bold, fontSize: 16, color: colors.text },
   notes: { gap: 6, padding: 14, backgroundColor: colors.limeSoft, borderRadius: 10 },
   notesLabel: { fontFamily: fonts.bold, fontSize: sizes.small, color: colors.accent },
   text: { fontFamily: fonts.text, fontSize: sizes.body, lineHeight: 24, color: colors.text },
   muted: { fontFamily: fonts.text, fontSize: sizes.body, color: colors.muted },
   sectionTitle: { fontFamily: fonts.title, fontSize: sizes.section, letterSpacing: 1, color: colors.text, marginTop: 8 },
-  bar: { gap: 10, paddingHorizontal: 16, paddingTop: 12, borderTopWidth: 1, borderTopColor: colors.border, backgroundColor: colors.background },
-  answerRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
-  buttons: { flexDirection: 'row', gap: 12 },
-  button: {
-    flex: 1,
-    minHeight: 50,
-    alignItems: 'center',
-    justifyContent: 'center',
-    borderWidth: 2,
-    borderColor: colors.accent,
-    borderRadius: 10,
-  },
-  buttonSelected: { backgroundColor: colors.lime },
-  buttonText: { fontFamily: fonts.bold, fontSize: sizes.body },
 }));

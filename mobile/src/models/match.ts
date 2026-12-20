@@ -9,4 +9,6 @@ export interface Match {
   /** true si se juega en casa. */
   home: boolean;
   place?: string;
+  /** Ids de las jugadoras convocadas. */
+  calledIds: string[];
 }

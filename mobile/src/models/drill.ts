@@ -2,7 +2,7 @@
 // Los campos con `?` son opcionales.
 
 /** Tipo de drill (para agrupar en la lista). */
-export type DrillGroup = 'Pepper' | 'Ball control' | 'Serve and receive' | 'Attack and defense' | 'Game';
+export type DrillGroup = 'Warm-up' | 'Pepper' | 'Ball control' | 'Serve and receive' | 'Attack and defense' | 'Game';
 
 export interface Drill {
   /** Lo pone Firestore al crear el documento. */

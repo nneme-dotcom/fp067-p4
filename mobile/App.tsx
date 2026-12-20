@@ -24,6 +24,7 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import TrainingsScreen from './src/screens/TrainingsScreen';
 import TrainingScreen from './src/screens/TrainingScreen';
+import MatchScreen from './src/screens/MatchScreen';
 import ChoosePlayerScreen from './src/screens/ChoosePlayerScreen';
 import CalendarScreen from './src/screens/CalendarScreen';
 import DrillsScreen from './src/screens/DrillsScreen';
@@ -34,14 +35,14 @@ import { Player } from './src/models/player';
 import { loadSavedPlayer, savePlayer } from './src/services/players';
 import { saveDevice } from './src/services/devices';
 import { PlayerContext, PushStatus } from './src/PlayerContext';
-import NoticeBanner, { Notice } from './src/components/NoticeBanner';
+import NoticeBanner, { Notice, NoticeTarget } from './src/components/NoticeBanner';
 import { feedback } from './src/components/feedback';
 import { useThemeChoice } from './src/hooks/useThemeChoice';
 import { fonts, ThemeContext, themes } from './src/theme';
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
 
-// Permite navegar desde fuera de una pantalla: lo necesito para abrir un entrenamiento al tocar un aviso.
+// Permite navegar desde fuera de una pantalla: lo necesito para abrir un entrenamiento o un partido al tocar un aviso.
 const navigationRef = createNavigationContainerRef<RootStackParamList>();
 
 // Los avisos push de esta app son solo para Android.
@@ -62,16 +63,21 @@ async function askPermission(): Promise<boolean> {
   return result === PermissionsAndroid.RESULTS.GRANTED;
 }
 
-// Abre un entrenamiento. `openedAt` hace que se vuelva a leer aunque ya estuviera en pantalla.
-function openTraining(id: string) {
-  if (navigationRef.isReady()) navigationRef.navigate('Training', { id, openedAt: Date.now() });
+// De qué habla un aviso: sus datos llevan el id del entrenamiento o el del partido.
+// Los mensajes de prueba de la consola de Firebase no llevan ninguno.
+function targetOf(message: RemoteMessage | null): NoticeTarget | undefined {
+  const { trainingId, matchId } = message?.data ?? {};
+  if (typeof trainingId === 'string') return { screen: 'Training', id: trainingId };
+  if (typeof matchId === 'string') return { screen: 'Match', id: matchId };
+  return undefined;
 }
 
-// Abre el entrenamiento que viene en los datos del aviso (data: { type, trainingId }).
-function openFromMessage(message: RemoteMessage | null) {
-  const id = message?.data?.trainingId;
-  if (typeof id === 'string') openTraining(id);
+// Abre el entrenamiento o el partido. `openedAt` hace que se vuelva a leer aunque ya estuviera en pantalla.
+function openTarget(target: NoticeTarget | undefined) {
+  if (target && navigationRef.isReady()) navigationRef.navigate(target.screen, { id: target.id, openedAt: Date.now() });
 }
+
+const openFromMessage = (message: RemoteMessage | null) => openTarget(targetOf(message));
 
 // Direcciones de cada pantalla en la web.
 const linking: LinkingOptions<RootStackParamList> = {
@@ -82,6 +88,7 @@ const linking: LinkingOptions<RootStackParamList> = {
       Trainings: '',
       ChoosePlayer: 'player',
       Training: { path: 'training/:id', parse: { openedAt: Number } },
+      Match: { path: 'match/:id', parse: { openedAt: Number } },
       Calendar: 'calendar',
       Drills: 'drills',
       Detail: 'drill/:id',
@@ -153,11 +160,9 @@ export default function App() {
     if (!HAS_PUSH) return;
     // APP ABIERTA: Android no enseña nada, así que la app pinta su propio cartel.
     const stopMessages = onMessage(getMessaging(), (message) => {
-      // Los mensajes de prueba de la consola de Firebase no traen entrenamiento: se enseñan igual, sin nada que abrir.
-      const id = message.data?.trainingId;
-      const trainingId = typeof id === 'string' ? id : undefined;
-      setNotice({ title: message.notification?.title ?? 'VBE Eagles', body: message.notification?.body ?? '', trainingId });
-      if (trainingId) setNoticeCount((count) => count + 1);
+      const target = targetOf(message);
+      setNotice({ title: message.notification?.title ?? 'VBE Eagles', body: message.notification?.body ?? '', target });
+      if (target) setNoticeCount((count) => count + 1);
     });
     // APP EN SEGUNDO PLANO: se ha tocado la notificación y la app vuelve a primer plano.
     const stopOpened = onNotificationOpenedApp(getMessaging(), openFromMessage);
@@ -258,6 +263,7 @@ export default function App() {
                 getId={({ params }) => params.id}
                 options={{ headerTitle: 'Training' }}
               />
+              <Stack.Screen name="Match" component={MatchScreen} getId={({ params }) => params.id} options={{ headerTitle: 'Match' }} />
               <Stack.Screen name="Calendar" component={CalendarScreen} options={{ headerTitle: 'Calendar' }} />
               <Stack.Screen name="Drills" component={DrillsScreen} options={{ headerTitle: 'Drills' }} />
               <Stack.Screen name="Detail" component={DetailScreen} options={{ headerTitle: 'Drill' }} />
@@ -270,7 +276,7 @@ export default function App() {
               onClose={() => setNotice(null)}
               onOpen={() => {
                 setNotice(null);
-                if (notice.trainingId) openTraining(notice.trainingId);
+                openTarget(notice.target);
               }}
             />
           ) : null}

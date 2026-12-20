@@ -1,6 +1,6 @@
 // Aviso que llega con la app abierta. Android no enseña la notificación en ese caso,
-// así que la app pinta este cartel arriba: al tocarlo se abre el entrenamiento.
-// Si el aviso no trae entrenamiento (una prueba desde la consola de Firebase), al tocarlo solo se cierra.
+// así que la app pinta este cartel arriba: al tocarlo se abre el entrenamiento o el partido.
+// Si el aviso no trae ninguno (una prueba desde la consola de Firebase), al tocarlo solo se cierra.
 import { useEffect } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -9,7 +9,10 @@ import FadeIn from './FadeIn';
 import { feedback } from './feedback';
 import { fonts, makeStyles, MAX_WIDTH, sizes, useColors } from '../theme';
 
-export type Notice = { title: string; body: string; trainingId?: string };
+/** Lo que abre un aviso: la pantalla y el id del documento. */
+export type NoticeTarget = { screen: 'Training' | 'Match'; id: string };
+
+export type Notice = { title: string; body: string; target?: NoticeTarget };
 
 // Tiempo que se queda en pantalla si no se toca.
 const VISIBLE_MS = 8000;

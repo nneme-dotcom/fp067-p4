@@ -77,7 +77,7 @@ export default function DetailScreen({ route, navigation }: Props) {
         </View>
       ) : null}
 
-      {wide ? <WatchButton onPress={watch} /> : null}
+      {wide && drill.videoUrl ? <WatchButton onPress={watch} /> : null}
 
       {/* Ficha rápida: jugadores, pista y material */}
       <View style={styles.facts}>
@@ -149,7 +149,7 @@ export default function DetailScreen({ route, navigation }: Props) {
           styles.content,
           wide && { maxWidth: MAX_WIDTH_WIDE },
           // En el móvil dejo sitio abajo para el botón fijo «Watch video»
-          !wide && { paddingBottom: 96 + insets.bottom },
+          !wide && drill.videoUrl && { paddingBottom: 96 + insets.bottom },
         ]}
       >
         <FadeIn style={styles.block}>
@@ -172,7 +172,7 @@ export default function DetailScreen({ route, navigation }: Props) {
       </ScrollView>
 
       {/* Botón fijo abajo en el móvil: el vídeo siempre a mano mientras se lee */}
-      {!wide ? (
+      {!wide && drill.videoUrl ? (
         <View style={[styles.stickyBar, { paddingBottom: 12 + insets.bottom }]}>
           <WatchButton onPress={watch} />
         </View>

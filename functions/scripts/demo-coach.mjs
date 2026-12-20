@@ -44,7 +44,8 @@ const adb = (...args) =>
 async function startPhone() {
   const emulator = join(sdk, 'emulator', 'emulator');
   const phone = execFileSync(emulator, ['-list-avds'], { encoding: 'utf-8' }).trim().split(/\r?\n/).pop();
-  spawn(emulator, ['-avd', phone], { stdio: 'ignore', detached: true }).unref();
+  // -no-snapshot: siempre arranca de cero. Si la última vez se cerró mal, lo guardado puede dejarlo colgado
+  spawn(emulator, ['-avd', phone, '-no-snapshot'], { stdio: 'ignore', detached: true }).unref();
   // --no-dev: la app se ve como la final, sin la barra de desarrollo
   run('mobile', ['node_modules/expo/bin/cli', 'start', '--no-dev', '--port', '8081'], {
     EXPO_PUBLIC_FIRESTORE_HOST: '10.0.2.2',

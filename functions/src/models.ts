@@ -8,10 +8,21 @@ export interface Training {
   place: string;
   notes?: string;
   drillIds: string[];
+  drillMinutes: number[]; // los minutos de cada drill, en el mismo orden
   calledIds: string[];
 }
 
-export interface TrainingResponse {
+export interface Match {
+  date: string; // "2027-01-16"
+  time?: string; // "19:00", hora de Luxemburgo
+  opponent: string;
+  home: boolean;
+  place?: string;
+  calledIds: string[];
+}
+
+// La respuesta de una jugadora a un entrenamiento o a un partido
+export interface CallUpResponse {
   answer: 'going' | 'notGoing';
 }
 

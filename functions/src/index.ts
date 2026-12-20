@@ -2,8 +2,17 @@ import { initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { setGlobalOptions } from 'firebase-functions';
 import { onDocumentWritten } from 'firebase-functions/firestore';
-import type { Training, TrainingResponse } from './models.js';
-import { answerChanged, responseNotice, tokensFor, trainingNotices } from './notices.js';
+import type { CallUpResponse, Match, Training } from './models.js';
+import {
+  answerChanged,
+  formatDate,
+  formatMatchDate,
+  matchName,
+  matchNotices,
+  responseNotice,
+  tokensFor,
+  trainingNotices,
+} from './notices.js';
 import { loadDevices, sendNotices } from './send.js';
 
 // En local, sin el emulador de Firestore, leerían y escribirían en la base de datos real: se paran aquí.
@@ -25,26 +34,57 @@ export const notifyTraining = onDocumentWritten('trainings/{trainingId}', async 
   const notices = trainingNotices(before, after);
   if (notices.length === 0) return; // nada importante ha cambiado
 
-  const devices = await loadDevices();
-  await sendNotices(notices, devices, { type: 'training', trainingId: event.params.trainingId });
+  await sendNotices(notices, await loadDevices(), { type: 'training', trainingId: event.params.trainingId });
 });
 
-// Una jugadora responde o cambia su respuesta: aviso al entrenador
+// Lo mismo con los partidos
+export const notifyMatch = onDocumentWritten('matches/{matchId}', async (event) => {
+  const before = event.data?.before.data() as Match | undefined;
+  const after = event.data?.after.data() as Match | undefined;
+
+  const notices = matchNotices(before, after);
+  if (notices.length === 0) return;
+
+  await sendNotices(notices, await loadDevices(), { type: 'match', matchId: event.params.matchId });
+});
+
+// Una jugadora responde o cambia su respuesta a un entrenamiento: aviso al entrenador
 export const notifyResponse = onDocumentWritten('trainings/{trainingId}/responses/{playerId}', async (event) => {
-  const before = event.data?.before.data() as TrainingResponse | undefined;
-  const after = event.data?.after.data() as TrainingResponse | undefined;
+  const before = event.data?.before.data() as CallUpResponse | undefined;
+  const after = event.data?.after.data() as CallUpResponse | undefined;
   if (!answerChanged(before, after)) return;
 
+  const { trainingId, playerId } = event.params;
+  const training = await read<Training>(`trainings/${trainingId}`);
+  if (!training) return; // el entrenamiento se ha borrado mientras tanto
+
+  const about = `${training.title} · ${formatDate(training.date)}`;
+  await tellCoach(playerId, after, about, { type: 'response', trainingId });
+});
+
+// Lo mismo con la respuesta a un partido
+export const notifyMatchResponse = onDocumentWritten('matches/{matchId}/responses/{playerId}', async (event) => {
+  const before = event.data?.before.data() as CallUpResponse | undefined;
+  const after = event.data?.after.data() as CallUpResponse | undefined;
+  if (!answerChanged(before, after)) return;
+
+  const { matchId, playerId } = event.params;
+  const match = await read<Match>(`matches/${matchId}`);
+  if (!match) return;
+
+  const about = `Match ${matchName(match)} · ${formatMatchDate(match)}`;
+  await tellCoach(playerId, after, about, { type: 'response', matchId });
+});
+
+async function read<T>(path: string): Promise<T | undefined> {
+  return (await getFirestore().doc(path).get()).data() as T | undefined;
+}
+
+// Dice al entrenador qué ha respondido una jugadora
+async function tellCoach(playerId: string, response: CallUpResponse, about: string, data: Record<string, string>) {
   const devices = await loadDevices();
   if (tokensFor('coach', devices).length === 0) return; // nadie a quien avisar
 
-  const { trainingId, playerId } = event.params;
-  const db = getFirestore();
-  const training = (await db.doc(`trainings/${trainingId}`).get()).data() as Training | undefined;
-  if (!training) return; // el entrenamiento se ha borrado mientras tanto
-
-  const player = await db.doc(`players/${playerId}`).get();
-  const name: string = player.data()?.name ?? 'A player';
-
-  await sendNotices([responseNotice(name, after, training)], devices, { type: 'response', trainingId });
-});
+  const player = await read<{ name: string }>(`players/${playerId}`);
+  await sendNotices([responseNotice(player?.name ?? 'A player', response, about)], devices, data);
+}

@@ -17,7 +17,7 @@ export async function loadDevices(): Promise<Device[]> {
 export async function sendNotices(
   notices: Notice[],
   devices: Device[],
-  data: { type: string; trainingId: string },
+  data: Record<string, string>,
 ): Promise<void> {
   for (const notice of notices) {
     const tokens = tokensFor(notice.to, devices);
@@ -33,7 +33,7 @@ async function sendToTokens(tokens: string[], notice: Notice, data: Record<strin
     android: { priority: 'high', notification: { channelId: 'trainings' } },
   });
   // Sin el título del aviso, porque puede llevar el nombre de una jugadora
-  logger.info(`${data.type} ${data.trainingId}: ${result.successCount} sent, ${result.failureCount} failed`);
+  logger.info(`${data.type} ${data.trainingId ?? data.matchId}: ${result.successCount} sent, ${result.failureCount} failed`);
 
   // Las respuestas vienen en el mismo orden que los tokens
   for (const [i, response] of result.responses.entries()) {

@@ -10,8 +10,8 @@
     "from": "2027-01-01",
     "to": "2027-02-28",
     "weekly": [
-      { "weekday": 2, "title": "Tuesday training", "start": "19:30", "notes": "Until 9:30 PM" },
-      { "weekday": 4, "title": "Thursday training", "start": "18:00", "notes": "Until 8:00 PM" }
+      { "weekday": 2, "start": "19:30", "end": "9:30 PM" },
+      { "weekday": 4, "start": "18:00", "end": "8:00 PM" }
     ]
   }
 }

@@ -15,6 +15,14 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/coaches/$(request.auth.uid));
     }
 
+    // Una respuesta a una convocatoria, de entrenamiento o de partido
+    function validResponse(data) {
+      return data.keys().hasAll(['answer', 'answeredAt'])
+        && data.keys().hasOnly(['answer', 'answeredAt'])
+        && data.answer in ['going', 'notGoing']
+        && data.answeredAt is timestamp;
+    }
+
     // Entrenadores: se añaden a mano en la consola. Cada uno puede leer solo el suyo.
     match /coaches/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
@@ -37,13 +45,15 @@ service cloud.firestore {
     // Entrenamientos: los crea y edita el entrenador en la web.
     match /trainings/{trainingId} {
       function validTraining(data) {
-        return data.keys().hasAll(['title', 'date', 'place', 'drillIds', 'calledIds', 'createdAt', 'updatedAt'])
-          && data.keys().hasOnly(['title', 'date', 'place', 'notes', 'drillIds', 'calledIds', 'createdAt', 'updatedAt'])
+        return data.keys().hasAll(['title', 'date', 'place', 'drillIds', 'drillMinutes', 'calledIds', 'createdAt', 'updatedAt'])
+          && data.keys().hasOnly(['title', 'date', 'place', 'notes', 'drillIds', 'drillMinutes', 'calledIds', 'createdAt', 'updatedAt'])
           && data.title is string && data.title.size() > 0 && data.title.size() <= 200
           && data.date is timestamp
           && data.place is string && data.place.size() <= 200
           && (!('notes' in data) || (data.notes is string && data.notes.size() <= 2000))
           && data.drillIds is list && data.drillIds.size() <= 50
+          // Los minutos de cada drill, en el mismo orden
+          && data.drillMinutes is list && data.drillMinutes.size() == data.drillIds.size()
           && data.calledIds is list && data.calledIds.size() <= 50
           && data.createdAt is timestamp
           && data.updatedAt is timestamp;
@@ -55,10 +65,7 @@ service cloud.firestore {
       // Respuestas: una por jugadora (el id del documento es el de la jugadora) y solo si está convocada.
       match /responses/{playerId} {
         allow read: if true;
-        allow create, update: if request.resource.data.keys().hasAll(['answer', 'answeredAt'])
-          && request.resource.data.keys().hasOnly(['answer', 'answeredAt'])
-          && request.resource.data.answer in ['going', 'notGoing']
-          && request.resource.data.answeredAt is timestamp
+        allow create, update: if validResponse(request.resource.data)
           && playerId in get(/databases/$(database)/documents/trainings/$(trainingId)).data.calledIds;
       }
     }
@@ -67,11 +74,12 @@ service cloud.firestore {
     // La fecha y la hora son texto porque la hora puede no saberse todavía.
     match /matches/{matchId} {
       function validMatch(data) {
-        return data.keys().hasAll(['date', 'opponent', 'home'])
-          && data.keys().hasOnly(['date', 'opponent', 'home', 'time', 'place'])
+        return data.keys().hasAll(['date', 'opponent', 'home', 'calledIds'])
+          && data.keys().hasOnly(['date', 'opponent', 'home', 'time', 'place', 'calledIds'])
           && data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
           && data.opponent is string && data.opponent.size() > 0 && data.opponent.size() <= 80
           && data.home is bool
+          && data.calledIds is list && data.calledIds.size() <= 50
           && (!('time' in data) || (data.time is string && data.time.matches('^[0-9]{2}:[0-9]{2}$')))
           && (!('place' in data) || (data.place is string && data.place.size() <= 80));
       }
@@ -79,6 +87,13 @@ service cloud.firestore {
       allow read: if true;
       allow create, update: if isCoach() && validMatch(request.resource.data);
       allow delete: if isCoach();
+
+      // Respuestas a la convocatoria del partido, igual que en los entrenamientos
+      match /responses/{playerId} {
+        allow read: if true;
+        allow create, update: if validResponse(request.resource.data)
+          && playerId in get(/databases/$(database)/documents/matches/$(matchId)).data.calledIds;
+      }
     }
 
     // Dispositivos: el id es el token de FCM. Cada app guarda el suyo, pero nadie puede leerlos

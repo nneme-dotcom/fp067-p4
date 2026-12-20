@@ -2,7 +2,7 @@
 //   Emulador (lo lanza "npm run demo"):  node load-data.mjs
 //   Proyecto real:                       node load-data.mjs --production <id del proyecto>
 // El real necesita la clave de una cuenta de servicio en GOOGLE_APPLICATION_CREDENTIALS.
-// Los entrenamientos, los partidos y los drills que ya existen no se tocan.
+// Los entrenamientos, los partidos y los drills del P2 que ya existen no se tocan.
 import { readFile } from 'node:fs/promises';
 import { initializeApp as initializeAdmin } from 'firebase-admin/app';
 import { getAuth } from 'firebase-admin/auth';
@@ -44,6 +44,11 @@ if (saved.empty) {
   console.log(`${drills.size} drills copied.`);
 }
 
+// CALENTAMIENTOS: no estaban en el P2
+for (const { id, ...data } of await readJson('./warm-ups.json')) {
+  batch.set(db.collection('drills').doc(id), data);
+}
+
 // JUGADORAS
 const players = await readJson('./players.json');
 for (const { playerId, ...data } of players) {
@@ -63,7 +68,7 @@ const now = Timestamp.now();
 await addMissing('matches', matchDocuments(calendar));
 await addMissing(
   'trainings',
-  trainingDocuments(calendar).map(({ id, data }) => ({ id, data: { ...data, createdAt: now, updatedAt: now } })),
+  trainingDocuments(calendar, await readJson('./sessions.json')).map(({ id, data }) => ({ id, data: { ...data, createdAt: now, updatedAt: now } })),
 );
 
 // ENTRENADOR DE PRUEBA: solo en el emulador. En el proyecto real se crea en la consola de Firebase.

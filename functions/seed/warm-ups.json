@@ -1,0 +1,57 @@
+[
+  {
+    "id": "mobility",
+    "name": "Mobility",
+    "objective": "Open the joints before touching the ball.",
+    "players": 12,
+    "space": "Full court",
+    "description": "A short, flowing circuit for the hips, the spine and the shoulders, with the whole group at the same time.",
+    "group": "Warm-up",
+    "focus": "Mobility",
+    "cues": "Full range, slow and controlled, no bouncing\nKnees over the toes in squats and lunges\nOne exercise flows into the next: no stopping",
+    "sequence": "90/90 hip switches\nHappy cat, angry cat\nThoracic rotations\nDeep squat\nLeg swings\nArm circles\nLunges with a twist\nLight skipping"
+  },
+  {
+    "id": "whistle-chase-jog",
+    "name": "Whistle chase jog",
+    "objective": "Raise the heart rate with changes of pace.",
+    "players": 12,
+    "space": "Full court",
+    "description": "The whole group jogs in one line around the court. At each whistle, the first player sprints to the back of the line.",
+    "group": "Warm-up",
+    "focus": "Conditioning",
+    "cues": "First step explosive, from a low position\nSprint on the outside, never cut through the line\nBack to jogging pace behind the last player",
+    "equipment": "Whistle",
+    "fixedRoles": "The coach blows the whistle from the middle of the court.",
+    "sequence": "The group jogs in one line around the court.\nThe coach blows the whistle.\nThe first player sprints on the outside lane until she catches the last one.\nShe joins the back of the line and jogs again.\nAs soon as she arrives, the coach blows the whistle for the next player.",
+    "rotation": "The player who sprints becomes the last one, and the line moves up one place."
+  },
+  {
+    "id": "throw-run-bounce-catch",
+    "name": "ThrowRunBounceCatch",
+    "objective": "Read the flight of a ball and get under it in time.",
+    "players": 12,
+    "space": "Full court",
+    "description": "Throw the ball over the net, run under the net and catch it on the other side after one bounce.",
+    "group": "Warm-up",
+    "focus": "Coordination",
+    "cues": "Throw high enough to have time to run\nWatch the bounce, not the thrower\nArrive early and stop, then catch in front of the body",
+    "equipment": "4 medicine balls (2 kg), 6 tennis balls, 1 volleyball each",
+    "sequence": "Throw the ball over the net.\nRun under the net.\nCatch the ball after one bounce.\nWalk back outside the post and join the line. The next player throws when the previous one has caught her ball.",
+    "progressions": "Medicine ball, push-press from the 3 m line\nMedicine ball, throw-in from the 3 m line\nTennis ball with one hand, in pairs\nVolleyball bounced on the floor from 6 m\nVolleyball, throw-in from the service line"
+  },
+  {
+    "id": "jump-sync",
+    "name": "JumpSync",
+    "objective": "Land softly and jump again with rhythm, all at the same time.",
+    "players": 12,
+    "space": "Full court",
+    "description": "Six players on each 3 m line, hands on hips, facing the coach. After 8 counts, the group jumps on the beat: 16 jumps of each pattern.",
+    "group": "Warm-up",
+    "focus": "Plyometrics",
+    "cues": "Quiet landings on the balls of the feet\nSoft knees over the toes\nStay on the beat with the whole group",
+    "equipment": "Music (120 BPM)",
+    "fixedRoles": "The coach blows the whistle at every change of pattern.",
+    "sequence": "Side jumps over the line, on both feet.\nFacing the net: forward and back over the line.\nSide jumps on one foot: 8 right, 8 left.\nForward and back on one foot: 8 right, 8 left.\nRight, middle, left, middle: one foot on the sides and both in the middle."
+  }
+]

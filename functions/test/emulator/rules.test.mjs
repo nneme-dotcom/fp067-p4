@@ -14,11 +14,12 @@ const training = {
   date: Timestamp.fromDate(new Date('2026-12-22T18:00:00Z')),
   place: 'Echternach gym',
   drillIds: ['a'],
+  drillMinutes: [15],
   calledIds: ['player-01'],
   createdAt: serverTimestamp(),
   updatedAt: serverTimestamp(),
 };
-const match = { date: '2027-01-16', opponent: 'Escher VBC 1', home: false };
+const match = { date: '2027-01-16', opponent: 'Escher VBC 1', home: false, calledIds: ['player-01'] };
 const phone = { platform: 'android', role: 'player', playerId: 'player-01', updatedAt: serverTimestamp() };
 const browser = { platform: 'web', role: 'coach', playerId: null, updatedAt: serverTimestamp() };
 
@@ -66,6 +67,7 @@ test('trainings: solo con los campos y tipos correctos', async () => {
   await assertFails(setDoc(ref, { ...training, title: '' }));
   await assertFails(setDoc(ref, { ...training, date: '2026-12-22' }));
   await assertFails(setDoc(ref, { ...training, calledIds: 'player-01' }));
+  await assertFails(setDoc(ref, { ...training, drillMinutes: [15, 20] }));
   await assertFails(setDoc(ref, { ...training, extra: true }));
   const { place, ...withoutPlace } = training;
   await assertFails(setDoc(ref, withoutPlace));
@@ -82,6 +84,7 @@ test('matches: todas los leen y solo los cambia el entrenador, con datos correct
   await assertFails(setDoc(ref, { ...match, date: '16/01/2027' }));
   await assertFails(setDoc(ref, { ...match, time: '7pm' }));
   await assertFails(setDoc(ref, { ...match, opponent: '' }));
+  await assertFails(setDoc(ref, { ...match, calledIds: 'player-01' }));
   await assertFails(setDoc(ref, { ...match, extra: true }));
   await assertSucceeds(deleteDoc(ref));
 });
@@ -92,6 +95,12 @@ test('responses: sin sesión, pero solo de jugadoras convocadas y con respuestas
   await assertSucceeds(getDocs(collection(player, 'trainings/t1/responses')));
   await assertFails(setDoc(doc(player, 'trainings/t1/responses/player-01'), { ...response, answer: 'maybe' }));
   await assertFails(setDoc(doc(player, 'trainings/t1/responses/player-09'), response));
+  // Y lo mismo en un partido
+  await assertSucceeds(setDoc(doc(coach, 'matches/m2'), match));
+  await assertSucceeds(setDoc(doc(player, 'matches/m2/responses/player-01'), response));
+  await assertSucceeds(getDocs(collection(player, 'matches/m2/responses')));
+  await assertFails(setDoc(doc(player, 'matches/m2/responses/player-01'), { ...response, answer: 'maybe' }));
+  await assertFails(setDoc(doc(player, 'matches/m2/responses/player-09'), response));
 });
 
 test('devices: la jugadora registra su móvil, el entrenador su navegador y nadie lee los tokens', async () => {

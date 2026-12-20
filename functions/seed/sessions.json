@@ -1,0 +1,86 @@
+[
+  {
+    "title": "Reception basics: platform and target",
+    "goal": "Pass with a stable platform to the target: first from easy balls, then from a real serve.",
+    "game": "6 vs 6: a perfect pass is worth 3 points, and a pass inside the 3 m zone, 2.",
+    "drills": [
+      { "id": "mobility", "minutes": 5 },
+      { "id": "whistle-chase-jog", "minutes": 10 },
+      { "id": "pepper-traditional", "minutes": 7 },
+      { "id": "ball-control-y", "minutes": 8 },
+      { "id": "recewheel", "minutes": 25 },
+      { "id": "passing-to-target", "minutes": 25 },
+      { "id": "sixes-pass-bonus", "minutes": 25 }
+    ]
+  },
+  {
+    "title": "Serve baseline and reception from the serve",
+    "goal": "Record the serving baseline and serve under pressure against real receivers.",
+    "game": "6 vs 6: a perfect pass is worth 3 points, and a pass inside the 3 m zone, 2.",
+    "drills": [
+      { "id": "mobility", "minutes": 5 },
+      { "id": "throw-run-bounce-catch", "minutes": 10 },
+      { "id": "pepper-3p-traditional", "minutes": 7 },
+      { "id": "ball-control-x", "minutes": 8 },
+      { "id": "serving-test", "minutes": 15 },
+      { "id": "serve-under-pressure", "minutes": 15 },
+      { "id": "serve-receive-game", "minutes": 20 },
+      { "id": "sixes-pass-bonus", "minutes": 25 }
+    ]
+  },
+  {
+    "title": "Side-out: from the pass to the attack",
+    "goal": "Turn the pass into a set and the set into an attack; win the point on the first ball.",
+    "game": "6 vs 6: a point won with the first attack after the pass is worth 3.",
+    "drills": [
+      { "id": "mobility", "minutes": 5 },
+      { "id": "throw-run-bounce-catch", "minutes": 10 },
+      { "id": "pepper-3-consecutive", "minutes": 5 },
+      { "id": "ball-control-y", "minutes": 8 },
+      { "id": "chaos", "minutes": 10 },
+      { "id": "side-out-circuit", "minutes": 15 },
+      { "id": "pass-set-spike", "minutes": 15 },
+      { "id": "sixes-pass-bonus", "minutes": 37 }
+    ]
+  },
+  {
+    "title": "Attack and transition",
+    "goal": "Attack cross-court with control, defend and rebuild the attack; finish with a kill.",
+    "game": "6 vs 6: a kill on the first attack after a good pass counts double.",
+    "drills": [
+      { "id": "mobility", "minutes": 5 },
+      { "id": "whistle-chase-jog", "minutes": 5 },
+      { "id": "jump-sync", "minutes": 5 },
+      { "id": "pepper-3p-consecutive", "minutes": 7 },
+      { "id": "ball-control-y", "minutes": 8 },
+      { "id": "cross-court-diagonals", "minutes": 25 },
+      { "id": "pass-set-spike", "minutes": 20 },
+      { "id": "sixes-pass-bonus", "minutes": 30 }
+    ]
+  },
+  {
+    "title": "Defense: cross-court and line",
+    "goal": "Defend the cross-court and the line attack, read the tip and counter-attack.",
+    "game": "6 vs 6: a stuff block is worth 2 points.",
+    "drills": [
+      { "id": "mobility", "minutes": 5 },
+      { "id": "pepper-short", "minutes": 10 },
+      { "id": "ball-control-x", "minutes": 8 },
+      { "id": "diago-defense", "minutes": 25 },
+      { "id": "line-defense", "minutes": 20 },
+      { "id": "sixes-pass-bonus", "minutes": 37 }
+    ]
+  },
+  {
+    "title": "Consolidation and serve retest",
+    "goal": "Repeat the serving test and compare it with the last one; reception under pressure and side-out in every rotation.",
+    "drills": [
+      { "id": "mobility", "minutes": 5 },
+      { "id": "pepper-3p-traditional", "minutes": 10 },
+      { "id": "ball-control-y", "minutes": 8 },
+      { "id": "serving-test", "minutes": 15 },
+      { "id": "serve-receive-game", "minutes": 25 },
+      { "id": "earn-the-rotation", "minutes": 42 }
+    ]
+  }
+]

@@ -45,6 +45,7 @@ const training = {
   date: Timestamp.fromDate(new Date('2026-12-22T18:00:00Z')),
   place: 'Echternach gym',
   drillIds: ['a'],
+  drillMinutes: [15],
   calledIds: ['player-01', 'player-02'],
   createdAt: Timestamp.now(),
   updatedAt: Timestamp.now(),
@@ -57,7 +58,13 @@ test('el script copia los drills y carga las jugadoras, el calendario y el entre
   assert.equal((await db.collection('players').get()).size, 12);
   assert.deepEqual((await db.doc('players/player-02').get()).data(), { name: 'Mia Laurent', number: 3 });
   assert.equal((await db.collection('matches').get()).size, 4);
-  assert.equal((await db.collection('trainings').get()).size, 16);
+  // Las sesiones solo pueden usar drills que existen y no están retirados
+  const drills = new Map((await db.collection('drills').get()).docs.map((d) => [d.id, d.data()]));
+  const trainings = await db.collection('trainings').get();
+  assert.equal(trainings.size, 16);
+  for (const id of trainings.docs.flatMap((d) => d.data().drillIds)) {
+    assert.ok(drills.has(id) && !drills.get(id).retired, id);
+  }
   assert.equal((await db.collection('coaches').get()).size, 1);
 });
 
@@ -104,6 +111,22 @@ test('responder avisa solo al entrenador, y repetir la misma respuesta no avisa'
   await response.set({ answer: 'notGoing', answeredAt: Timestamp.now() });
   await untilSent(2, 'second answer');
   assert.equal(sent()[1].notification.title, "Clara Weiss can't go");
+});
+
+test('un partido se convoca y se responde igual que un entrenamiento', async () => {
+  const match = db.doc('matches/m1');
+  await match.set({ date: '2027-01-23', opponent: 'Stroossen 2', home: true, calledIds: [] });
+  await match.update({ calledIds: ['player-01'] });
+  await untilSent(2, 'match call-up');
+  assert.equal(titleFor('phone-01'), "You're called up: match vs Stroossen 2");
+  assert.equal(titleFor('web-coach'), 'Match updated: vs Stroossen 2');
+  assert.deepEqual(sent()[0].data, { type: 'match', matchId: 'm1' });
+
+  await match.collection('responses').doc('player-01').set({ answer: 'going', answeredAt: Timestamp.now() });
+  await untilSent(3, 'match answer');
+  assert.deepEqual(sent()[2].tokens, ['web-coach']);
+  assert.equal(sent()[2].notification.body, 'Match vs Stroossen 2 · Sat, Jan 23');
+  assert.deepEqual(sent()[2].data, { type: 'response', matchId: 'm1' });
 });
 
 test('borrar un entrenamiento no avisa', async () => {

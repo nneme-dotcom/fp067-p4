@@ -1,6 +1,6 @@
 // Carga los datos iniciales: drills, jugadoras, partidos y entrenamientos.
 //   Emulador (lo lanza "npm run demo"):  node load-data.mjs
-//   Proyecto real:                       node load-data.mjs --production <id del proyecto>
+//   Proyecto real:                       node load-data.mjs --production vbe-eagles-p4 <correo del entrenador>
 // El real necesita la clave de una cuenta de servicio en GOOGLE_APPLICATION_CREDENTIALS.
 // Los entrenamientos, los partidos y los drills del P2 que ya existen no se tocan.
 import { readFile } from 'node:fs/promises';
@@ -17,10 +17,12 @@ const P4_PROJECT = 'vbe-eagles-p4';
 
 const production = process.argv[2] === '--production';
 const projectId = production ? process.argv[3] : (process.argv[2] ?? P4_PROJECT);
+const coachEmail = process.argv[4];
 
 if (production) {
-  if (!projectId || !process.env.GOOGLE_APPLICATION_CREDENTIALS) {
-    console.error('Usage: node load-data.mjs --production <project id>, with GOOGLE_APPLICATION_CREDENTIALS set.');
+  if (projectId !== P4_PROJECT || !coachEmail || !process.env.GOOGLE_APPLICATION_CREDENTIALS ||
+      process.env.FIRESTORE_EMULATOR_HOST || process.env.FIREBASE_AUTH_EMULATOR_HOST) {
+    console.error('Use --production vbe-eagles-p4 <coach email> with GOOGLE_APPLICATION_CREDENTIALS and no emulators.');
     process.exit(1);
   }
 } else {
@@ -71,8 +73,12 @@ await addMissing(
   trainingDocuments(calendar, await readJson('./sessions.json')).map(({ id, data }) => ({ id, data: { ...data, createdAt: now, updatedAt: now } })),
 );
 
-// ENTRENADOR DE PRUEBA: solo en el emulador. En el proyecto real se crea en la consola de Firebase.
-if (!production) {
+// En producción la cuenta ya debe existir. Solo creamos la de prueba en el emulador.
+if (production) {
+  const user = await getAuth().getUserByEmail(coachEmail);
+  if (user.disabled) throw new Error('Coach account disabled.');
+  batch.set(db.collection('coaches').doc(user.uid), { email: user.email });
+} else {
   const { email, password } = await readJson('./coach.json');
   const user = await getAuth()
     .getUserByEmail(email)

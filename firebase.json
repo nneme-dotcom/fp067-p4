@@ -12,6 +12,14 @@
     "rules": "firestore.rules",
     "predeploy": ["node functions/scripts/protect-shared-project.mjs"]
   },
+  "hosting": {
+    "public": "web/dist/eagles-drills/browser",
+    "predeploy": [
+      "node functions/scripts/protect-shared-project.mjs",
+      "npm --prefix web run build"
+    ],
+    "rewrites": [{ "source": "**", "destination": "/index.html" }]
+  },
   "emulators": {
     "auth": { "host": "127.0.0.1", "port": 9199 },
     "functions": { "host": "127.0.0.1", "port": 5101 },

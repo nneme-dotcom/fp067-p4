@@ -9,6 +9,9 @@
     }
   ],
   "firestore": {
+    "database": "(default)",
+    "location": "eur3",
+    "edition": "standard",
     "rules": "firestore.rules",
     "predeploy": ["node functions/scripts/protect-shared-project.mjs"]
   },

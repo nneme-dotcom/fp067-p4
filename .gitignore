@@ -4,6 +4,7 @@ node_modules/
 dist/
 lib/
 *.log
+.firebase/
 # Datos guardados del emulador de Firestore
 .emulator-data/
 firebase-export-*/

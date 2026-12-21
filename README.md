@@ -92,14 +92,13 @@ One command starts the Firebase emulators, the web and, if `ANDROID_HOME` is set
 4. In the web, open a training or a match, press **Edit**, call that player and save. The notification arrives on the phone.
 5. Answer **I'm going** on the phone: the drills appear. The web shows the answer without reloading, and the coach gets a notification.
 
-## Why the functions run in the emulator
+## Firebase deployment
 
-Deploying Cloud Functions needs the Blaze plan, which is pay as you go and has no guaranteed spending limit. I keep the project on the free plan, so the functions run on my computer with the Firebase Emulator Suite.
+I deployed the [coach's web app](https://vbe-eagles-p4.web.app/login) and the [3D court](https://vbe-eagles-p4.web.app/stage/index.html) to Firebase Hosting in `vbe-eagles-p4`. The Android app loads the same court in a WebView. Leave `EXPO_PUBLIC_FIRESTORE_HOST` unset to use the deployed project.
 
-- **The code is the same** that would be deployed: the functions listen to real Firestore events, in the emulator.
-- **The push messages are real.** FCM has no emulator, so they go through the real service to the phone and the browser.
-- **The data is local.** The trainings, the players, the answers and the devices are only in the Firestore emulator. The real database is only read, to copy the drills.
-- **The limit:** notifications are sent only while `npm run demo` is running on this computer.
+Firestore is in `eur3`. I loaded 25 drills, 12 fictional players, 16 trainings, 4 matches and the coach's access record before deploying the four functions in `europe-west1`. Changes to trainings, matches and attendance trigger the functions even when my computer is off.
+
+The hosted app requires a coach account. Use the local demo above to try the coach's workflow with sample data. The demo uses local Authentication and Firestore, but sends real notifications through Firebase Cloud Messaging.
 
 ## Checks
 

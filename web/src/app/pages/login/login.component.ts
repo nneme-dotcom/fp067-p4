@@ -35,7 +35,7 @@ export class LoginComponent {
     try {
       const { email, password } = this.form.getRawValue();
       await this.auth.signIn(email, password);
-      await this.router.navigateByUrl(this.returnUrl() ?? '/trainings');
+      await this.router.navigateByUrl(this.returnUrl() ?? '/calendar');
     } catch (err) {
       this.problem.set(this.explain(err));
     } finally {

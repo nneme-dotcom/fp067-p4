@@ -1,27 +1,25 @@
-// Un entrenamiento: fecha, lugar, notas, los botones para decir si voy o no y, al aceptar, sus drills en orden.
+// Un entrenamiento: fecha, lugar, notas, los botones para decir si voy o no y, al aceptar, sus drills en el campo.
 // Es la pantalla que se abre al tocar un aviso.
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { RootStackParamList } from '../navigation/types';
-import { Drill } from '../models/drill';
 import { Answer } from '../models/callUp';
 import { Training } from '../models/training';
-import { getDrill } from '../services/drills';
 import { playsThatWeek } from '../services/matches';
 import { getAnswer } from '../services/responses';
 import { getTraining } from '../services/trainings';
 import { usePlayer } from '../PlayerContext';
-import { formatDay, formatTime } from '../dates';
+import { formatDay, formatTime, formatDate24 } from '../dates';
 import { toDay } from '../days';
 import AnswerBar from '../components/AnswerBar';
-import DrillCard from '../components/DrillCard';
 import Fact from '../components/Fact';
 import Message from '../components/Message';
+import StageView from '../components/StageView';
 import { fonts, makeStyles, MAX_WIDTH, sizes, useColors } from '../theme';
 
 // Un drill del entrenamiento, con sus minutos.
-type Item = { drill: Drill; minutes: number };
+type Item = { id: string; minutes: number };
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Training'>;
 
@@ -47,14 +45,12 @@ export default function TrainingScreen({ route, navigation }: Props) {
     const thisLoad = ++lastLoad.current;
     try {
       const found = await getTraining(id);
-      const list = await Promise.all((found?.drillIds ?? []).map((drillId) => getDrill(drillId)));
       const saved = found && playerId ? await getAnswer('trainings', id, playerId) : null;
       const match = found && playerId ? await playsThatWeek(toDay(found.date.toDate()), playerId) : false;
       if (thisLoad !== lastLoad.current) return;
 
       setTraining(found);
-      // getDrill devuelve null si el drill está retirado o ya no existe: esos no se enseñan.
-      setDrills(list.flatMap((drill, i) => (drill ? [{ drill, minutes: found?.drillMinutes[i] ?? 0 }] : [])));
+      setDrills((found?.drillIds ?? []).map((drillId, i) => ({ id: drillId, minutes: found?.drillMinutes[i] ?? 10 })));
       setAnswer(saved);
       setPlays(match);
       setError(false);
@@ -161,12 +157,8 @@ export default function TrainingScreen({ route, navigation }: Props) {
             />
           </View>
         ) : null}
-        {/* El mismo drill puede salir dos veces en un entrenamiento, por eso la posición va en la key */}
-        {unlocked
-          ? drills.map(({ drill, minutes }, i) => (
-              <DrillCard key={`${i}-${drill.id}`} drill={drill} minutes={minutes} onPress={() => navigation.navigate('Detail', { id: drill.id })} />
-            ))
-          : null}
+        {/* Un solo campo: con ‹ › se cambia de drill y la animación cambia */}
+        {unlocked && drills.length > 0 ? <StageView drills={drills} start={formatDate24(training.date)} /> : null}
       </ScrollView>
 
       <AnswerBar kind="trainings" id={id} calledIds={training.calledIds} answer={answer} onSaved={answered} />

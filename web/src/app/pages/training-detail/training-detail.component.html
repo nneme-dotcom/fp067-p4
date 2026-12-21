@@ -1,4 +1,4 @@
-<a class="back" routerLink="/trainings"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>All trainings</a>
+<a class="back" routerLink="/calendar"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Calendar</a>
 
 @if (trainings() === null) {
   <p role="status">Loading training…</p>
@@ -17,49 +17,27 @@
       }
     </div>
     <div class="d-flex flex-wrap gap-2">
-      <a class="btn btn-outline-eagles btn-touch" [routerLink]="['/trainings', t.id, 'court']">
-        <i class="bi bi-grid me-2" aria-hidden="true"></i>Court view
-      </a>
       <a class="btn btn-eagles btn-touch" [routerLink]="['/trainings', t.id, 'edit']">
         <i class="bi bi-pencil-square me-2" aria-hidden="true"></i>Edit
       </a>
     </div>
   </header>
 
-  <div class="row g-4">
-    <section class="col-lg-7" aria-labelledby="responses-title">
-      <h3 id="responses-title" class="section-title mb-3">Responses</h3>
+  <!-- Un solo campo: al elegir un drill en la lista, la animación cambia -->
+  <section class="mb-4" aria-labelledby="training-drills-title">
+    <h3 id="training-drills-title" class="section-title mb-3">
+      Drills
+      @if (t.drillIds.length) {
+        <span class="total">{{ t.drillIds.length }} drills · {{ total() }} min</span>
+      }
+    </h3>
+    <app-stage [drills]="drills()" [start]="(t.date.toDate() | date: 'HH:mm') ?? '18:00'" [label]="'Drills of ' + t.title" />
+  </section>
 
-      <app-responses kind="trainings" [id]="t.id" [calledIds]="t.calledIds" />
-    </section>
-
-    <section class="col-lg-5" aria-labelledby="training-drills-title">
-      <h3 id="training-drills-title" class="section-title mb-3">
-        Drills
-        @if (t.drillIds.length) {
-          <span class="total">{{ total() }} min</span>
-        }
-      </h3>
-      <ol class="list-unstyled d-grid gap-2">
-        @for (item of drills(); track $index; let i = $index) {
-          <li>
-            @if (item.drill; as drill) {
-              <a class="drill" routerLink="/drills" [queryParams]="{ drill: drill.id }">
-                <span class="number">{{ i + 1 }}</span>
-                <span class="flex-fill">{{ drill.name }}</span>
-                <span class="minutes">{{ item.minutes }} min</span>
-                <i class="bi bi-chevron-right" aria-hidden="true"></i>
-              </a>
-            } @else {
-              <span class="drill"><span class="number">{{ i + 1 }}</span>Drill no longer available</span>
-            }
-          </li>
-        } @empty {
-          <li class="nobody">No drills yet. Add them with “Edit”.</li>
-        }
-      </ol>
-    </section>
-  </div>
+  <section aria-labelledby="responses-title">
+    <h3 id="responses-title" class="section-title mb-3">Responses</h3>
+    <app-responses kind="trainings" [id]="t.id" [calledIds]="t.calledIds" />
+  </section>
 } @else {
   <p class="alert alert-warning" role="alert">This training does not exist.</p>
 }

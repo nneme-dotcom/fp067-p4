@@ -1,8 +1,6 @@
 import { inject } from '@angular/core';
 import { CanActivateFn, Router, Routes } from '@angular/router';
 import { CalendarComponent } from './pages/calendar/calendar.component';
-import { CourtComponent } from './pages/court/court.component';
-import { LibraryComponent } from './pages/library/library.component';
 import { LoginComponent } from './pages/login/login.component';
 import { MatchDetailComponent } from './pages/match-detail/match-detail.component';
 import { MatchFormComponent } from './pages/match-form/match-form.component';
@@ -25,8 +23,8 @@ const askBeforeLeaving = (form: TrainingFormComponent | MatchFormComponent) => f
 const TEAM = 'VBE Eagles Echternach';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'drills' },
-  { path: 'drills', component: LibraryComponent, title: `Drills · ${TEAM}` },
+  // El entrenador empieza en el calendario: desde ahí abre, crea y edita entrenamientos y partidos
+  { path: '', pathMatch: 'full', redirectTo: 'calendar' },
   {
     path: 'trainings',
     canActivate: [coachOnly],
@@ -36,7 +34,6 @@ export const routes: Routes = [
       // Las páginas de un entrenamiento y de un partido son las que se abren al tocar un aviso
       { path: ':id', component: TrainingDetailComponent, title: `Training · ${TEAM}` },
       { path: ':id/edit', component: TrainingFormComponent, title: `Edit training · ${TEAM}`, canDeactivate: [askBeforeLeaving] },
-      { path: ':id/court', component: CourtComponent, title: `Court view · ${TEAM}` },
     ],
   },
   {
@@ -51,5 +48,5 @@ export const routes: Routes = [
   },
   { path: 'calendar', component: CalendarComponent, title: `Calendar · ${TEAM}`, canActivate: [coachOnly] },
   { path: 'login', component: LoginComponent, title: `Sign in · ${TEAM}` },
-  { path: '**', redirectTo: 'drills' },
+  { path: '**', redirectTo: 'calendar' },
 ];

@@ -38,6 +38,10 @@
         <span class="day">
           <span class="day-name">{{ item.date | date: 'EEE' }}</span>
           <span class="day-number">{{ item.date | date: 'd' }}</span>
+          <!-- Un entrenamiento nuevo ese día -->
+          <a class="add" routerLink="/trainings/new" [queryParams]="{ day: item.day }" [attr.aria-label]="'New training on ' + (item.date | date: 'MMMM d')">
+            <i class="bi bi-plus-lg" aria-hidden="true"></i>
+          </a>
         </span>
         @for (event of item.events; track event.page[1]) {
           <ng-container [ngTemplateOutlet]="eventLink" [ngTemplateOutletContext]="{ $implicit: event }" />

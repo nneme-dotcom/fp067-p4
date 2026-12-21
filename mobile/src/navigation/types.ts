@@ -11,10 +11,4 @@ export type RootStackParamList = {
   Match: { id: string; openedAt?: number };
   /** Calendario de entrenamientos y partidos. */
   Calendar: undefined;
-  /** Biblioteca de drills. */
-  Drills: undefined;
-  /** Un drill. */
-  Detail: { id: string };
-  /** El vídeo de un drill. */
-  Video: { id: string };
 };

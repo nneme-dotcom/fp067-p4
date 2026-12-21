@@ -1,6 +1,5 @@
 // Colores, fuentes y tamaños de la app. Los colores son los mismos de la web (ver web/src/styles.scss).
 import { createContext, useContext } from 'react';
-import { DrillGroup } from './models/drill';
 
 const dark = {
   background: '#000000',
@@ -59,20 +58,6 @@ export function makeStyles<T>(create: (colors: Colors) => T) {
   const styles = { light: create(light), dark: create(dark) };
   return () => styles[useContext(ThemeContext).theme];
 }
-
-// Un color por tipo de drill para la franja de las tarjetas.
-// Todos salen de la misma gama (lima, verdes y grises) para no romper la identidad negro + lima.
-export const groupColors: Record<DrillGroup, string> = {
-  'Warm-up': '#a0a6a6',
-  Pepper: '#cddc39',
-  'Ball control': '#8bc34a',
-  'Serve and receive': '#e6ee9c',
-  'Attack and defense': '#689f38',
-  Game: '#f0f4c3',
-};
-
-// Orden en el que salen los grupos en la lista.
-export const groupOrder: DrillGroup[] = ['Warm-up', 'Pepper', 'Ball control', 'Serve and receive', 'Attack and defense', 'Game'];
 
 // Ancho máximo del contenido en una columna. En el móvil no se nota;
 // en la web de escritorio evita que todo ocupe la pantalla entera.

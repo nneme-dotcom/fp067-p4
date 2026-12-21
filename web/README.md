@@ -1,6 +1,6 @@
 # VBE Eagles Echternach · Coach web app (Product 4)
 
-The coach's side of the project. The coach picks drills from the library, plans a training, calls the players to trainings and matches and sees who is going. The players answer from the mobile app, and both sides get push notifications.
+The coach's side of the project. The coach works from the calendar: plans a training with its drills, calls the players to trainings and matches and sees who is going. The players answer from the mobile app, and both sides get push notifications.
 
 This is the Angular part of Product 4 of the subject FP.451 *Front-end development with advanced frameworks in mobile environments* (CFGS DAW, UOC). I do it alone: Nadir Neme Rodriguez.
 
@@ -31,17 +31,15 @@ In **CodeSandbox** the project installs and starts by itself. There is no emulat
 
 | Page | Address | What it is for |
 |---|---|---|
-| **Drills** | `/drills` | The library, read only: list in groups, search box, filter by space, and each drill with its animation, video and sheet. The + button chooses drills for a new training. |
 | **Trainings** | `/trainings` | The list: upcoming trainings first, then past ones. |
-| **New / Edit training** | `/trainings/new`, `/trainings/:id/edit` | Title, date and time, place, notes, the drills in order with their minutes, and the called players. |
-| **Training** | `/trainings/:id` | The training and its responses in real time: going, can't go and no answer yet. A notification opens this page. |
-| **Court view** | `/trainings/:id/court` | The drills of the training on the whole screen, for a tablet on the court. |
-| **Calendar** | `/calendar` | The trainings and the matches, by week or by month. |
+| **New / Edit training** | `/trainings/new`, `/trainings/:id/edit` | Title, date and time, place, notes, the drills in order with their minutes, and the called players. Below, the court shows the chosen drills while they change. |
+| **Training** | `/trainings/:id` | The training on one court: choosing a drill in the list changes the animation. Below, the responses in real time: going, can't go and no answer yet. A notification opens this page. |
+| **Calendar** | `/calendar` | The start page. The trainings and the matches, by week or by month. The + of each day creates a training on that day. |
 | **New / Edit match** | `/matches/new`, `/matches/:id/edit` | Opponent, home or away, date and the called players. The time and the place are optional. A match can be deleted here. |
 | **Match** | `/matches/:id` | The match and its responses in real time. |
 | **Sign in** | `/login` | Email and password of the coach. |
 
-Anyone can see the drills. The trainings, the matches and the calendar ask the coach to sign in.
+Every page asks the coach to sign in.
 
 The button with the sun or the moon changes between the dark and the light theme. The first time, the app uses the theme of the system.
 
@@ -100,14 +98,14 @@ src/app/
 │   ├── auth.service.ts              The coach's session
 │   ├── theme.service.ts             The light and the dark theme
 │   ├── push.service.ts              Permission, token and incoming messages
-│   ├── selection.service.ts         The drills chosen in the library
 │   └── notice.service.ts            The message at the top of the page
 ├── pipes/                           The list filter and the groups
-├── pages/                           library, trainings, training-form, training-detail, court, calendar,
+├── pages/                           trainings, training-form, training-detail, calendar,
 │                                    match-form, match-detail and login
-└── components/                      header, push-button, theme-button, drills, detail, animation, media, sheet,
-                                     drill-picker, player-picker and responses
+└── components/                      header, push-button, theme-button, stage, drill-picker, player-picker
+                                     and responses
 public/firebase-messaging-sw.js      The service worker for the notifications
+public/stage/                        The court of the practice simulator (see below)
 ```
 
 ## Some decisions
@@ -117,4 +115,13 @@ public/firebase-messaging-sw.js      The service worker for the notifications
 - **The same form creates and edits.** When editing, it is filled only once, so a change that arrives from Firestore does not erase what is being typed.
 - **Only the coach signs in.** An account is a coach if it has a document in `coaches`, and the Firestore rules check the same. Signing in is not enough, because anyone could create an account. The players choose their name in the mobile app, with no account, so somebody could answer for another player.
 - **The lime is never a text color in the light theme.** On white it cannot be read (contrast 1.5), so texts use a very dark lime and the lime stays as a background with black text.
-- **The animations have their own style.** The app is black and lime like the club website; each 3D animation keeps its own look.
+- **The animations have their own style.** The app is black and lime like the club website; the court keeps its own look, also in the dark theme.
+- **One court, like the practice simulator.** `public/stage/` is the page of the simulator I made for the December block: every drill is a simulation, rally after rally, with 12 players and the coach. `stage/training.js` reads the drills and minutes from the address (`?drills=mobility:5,chaos:10&start=19:30`) and puts them in place of the block's sessions. The app shows that page in an iframe (web) and in a WebView (mobile).
+
+## Third-party code in `public/stage/`
+
+| What | Author | Where from | License |
+|---|---|---|---|
+| three.js (`lib/three.min.js`, `lib/OrbitControls.js`) | three.js authors | https://threejs.org | MIT (`lib/three-LICENSE.txt`) |
+| Barlow and Barlow Condensed (`fonts/`) | Jeremy Tribby | https://fonts.google.com/specimen/Barlow | SIL Open Font License 1.1 (`fonts/OFL.txt`) |
+| Tailwind CSS and daisyUI, compiled in `app.css` | Tailwind Labs; Pouya Saadeghi | https://tailwindcss.com, https://daisyui.com | MIT |

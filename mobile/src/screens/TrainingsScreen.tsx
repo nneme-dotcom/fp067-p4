@@ -62,7 +62,6 @@ export default function TrainingsScreen({ navigation }: Props) {
           <PushNotice />
           <View style={styles.links}>
             <LinkButton icon="calendar-outline" text="Calendar" onPress={() => navigation.navigate('Calendar')} />
-            <LinkButton icon="book-outline" text="Drill library" onPress={() => navigation.navigate('Drills')} />
           </View>
         </View>
       }

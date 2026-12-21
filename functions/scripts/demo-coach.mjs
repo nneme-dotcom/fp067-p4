@@ -31,7 +31,8 @@ async function waitFor(check) {
 
 // Con --clean, los datos son siempre los iniciales y no se guardan al parar
 run('.', ['functions/scripts/demo.mjs', '--clean']);
-run('web', ['node_modules/@angular/cli/bin/ng.js', 'serve']);
+// En 127.0.0.1 (y no solo en ::1) para que el móvil simulado la vea en 10.0.2.2: de ahí carga el campo
+run('web', ['node_modules/@angular/cli/bin/ng.js', 'serve', '--host', '127.0.0.1']);
 
 const sdk = process.env.ANDROID_HOME;
 // Los avisos de adb mientras arranca el móvil («device offline») no interesan: solo se lee la respuesta

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Training · VBE Eagles Echternach</title>
+<link rel="stylesheet" href="fonts.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <p class="eyebrow">VB Echternach 3 · Stage</p>
+    <div class="pickwrap">
+      <button class="pick" id="pick" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="smenu"><span id="pickDate">Session</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>
+      <div class="smenu" id="smenu" role="menu" aria-label="Sessions"></div>
+    </div>
+    <h1><span id="title">Practice</span> <span class="obs" id="obs" hidden>FLVB observed</span></h1>
+    <p class="meta" id="meta"></p>
+  </header>
+
+  <main class="layout">
+    <section class="stage-card card bg-base-100 border border-base-300 overflow-hidden">
+      <div class="stage" id="stage">
+        <div class="caption" aria-live="polite">
+          <p class="main" id="capMain">Starting positions</p>
+          <p class="sub" id="capSub"></p>
+        </div>
+        <div class="vars" id="vars" role="group" aria-label="Variants"></div>
+        <div id="board" class="board" hidden></div>
+        <section class="dcard" id="dcard" aria-label="Drill card" hidden>
+          <button class="dclose" id="dclose" type="button" aria-label="Close drill card">✕</button>
+          <div id="dcardIn"></div>
+        </section>
+        <div class="cams" role="group" aria-label="Camera">
+          <button class="btn btn-xs btn-neutral" data-cam="iso" aria-pressed="true">Isometric</button>
+          <button class="btn btn-xs" data-cam="lat" aria-pressed="false">Side</button>
+          <button class="btn btn-xs" data-cam="top" aria-pressed="false">Top</button>
+          <button class="btn btn-xs" data-cam="back" aria-pressed="false">Back</button>
+        </div>
+      </div>
+      <div class="controls flex items-center gap-2 px-3 py-2 border-t border-base-300">
+        <button class="btn btn-circle btn-primary" id="play" aria-label="Pause"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="18" height="18" fill="currentColor" id="playIcon"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
+        <button class="btn btn-circle btn-ghost btn-sm" id="next" aria-label="New rally"><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></button>
+        <span class="text-xs opacity-60" id="state"></span>
+        <!-- barra del drill (iPhone e iPad vertical, donde la lista no cabe): ‹ drill › e «i» con su ficha -->
+        <div class="dnav" id="dnav">
+          <button class="dstep" id="dprev" type="button" aria-label="Previous drill">‹</button>
+          <button class="dname" id="dname" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="dmenu"><i id="dcol"></i><small id="dnum">1/9</small><span id="dlabel">Drill</span><svg aria-hidden="true" focusable="false" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></button>
+          <button class="dstep" id="dnext" type="button" aria-label="Next drill">›</button>
+          <button class="dinfo" id="dinfo" type="button" aria-label="Drill card" aria-pressed="false" aria-controls="dcard">i</button>
+          <div class="dmenu" id="dmenu" role="menu" aria-label="Drills of the session"></div>
+        </div>
+      </div>
+    </section>
+    <aside class="side">
+      <div class="drills" id="drills" role="list" aria-label="Drills of the session"></div>
+    </aside>
+  </main>
+</div>
+<dialog id="sched" class="sched" aria-labelledby="schedTitle">
+  <div class="sc-top">
+    <h2 id="schedTitle">Training schedule · December</h2>
+    <div class="sc-legend" id="scLegend"></div>
+    <button class="btn btn-sm btn-circle btn-ghost" id="schedClose" aria-label="Close the schedule">✕</button>
+  </div>
+  <!-- un día cada vez (pantallas pequeñas) -->
+  <div class="sc-nav">
+    <button class="dstep" id="scPrev" type="button" aria-label="Previous session">‹</button>
+    <b id="scDay"></b>
+    <button class="dstep" id="scNext" type="button" aria-label="Next session">›</button>
+  </div>
+  <div class="sc-main">
+    <div class="sc-grid" id="scGrid"></div>
+    <section class="sc-detail" id="scDetail" aria-live="polite"></section>
+  </div>
+</dialog>
+<script src="data.js"></script>
+<script src="training.js"></script>
+<script src="lib/three.min.js"></script>
+<script src="lib/OrbitControls.js"></script>
+<script src="lib/vb-motion.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

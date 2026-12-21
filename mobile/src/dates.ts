@@ -10,6 +10,12 @@ export function formatTime(date: Timestamp) {
   return date.toDate().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
 }
 
+/** La hora en formato de 24, por ejemplo «19:30». */
+export function formatDate24(date: Timestamp) {
+  const d = date.toDate();
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+}
+
 /** Una parte de la fecha de un partido, por ejemplo { weekday: 'short' } → «Sat». */
 export function matchDate(match: Match, options: Intl.DateTimeFormatOptions) {
   // Sin hora se pone el mediodía: así el día es el mismo en cualquier zona horaria.

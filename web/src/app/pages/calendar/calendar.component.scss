@@ -98,6 +98,22 @@
 .day-number { font-size: 1.4rem; color: var(--eagles-accent); }
 .day-name { order: 1; font-size: 0.95rem; letter-spacing: 0.06em; color: var(--eagles-text-soft); }
 
+/* El + de cada día: discreto, se ve al pasar por la celda o con el teclado */
+.add {
+  order: 2;
+  margin-left: auto;
+  padding: 0 0.3rem;
+  border-radius: 0.4rem;
+  font-family: var(--bs-body-font-family);
+  font-size: 0.9rem;
+  color: var(--eagles-text-muted);
+  text-decoration: none;
+  opacity: 0;
+}
+.cell:hover .add,
+.add:focus-visible { opacity: 1; }
+.add:hover { color: var(--eagles-on-lime); background: var(--eagles-accent); }
+
 /* El entrenamiento, con una raya lima; el partido, entero en lima */
 .event {
   display: grid;
@@ -141,6 +157,7 @@
     .cell { min-height: 3.6rem; padding: 0.25rem; align-items: center; }
     .day { flex-direction: column; align-items: center; gap: 0.1rem; }
     .day-name { order: 0; font-size: 0.7rem; }
+    .add { display: none; }
 
     .event {
       width: 1.4rem;

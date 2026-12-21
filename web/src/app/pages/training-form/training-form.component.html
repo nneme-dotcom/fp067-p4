@@ -106,6 +106,12 @@
           }
         </div>
       </section>
+
+      <!-- Vista previa: el mismo campo que verá el entrenamiento, al día con la lista -->
+      <section class="col-12" aria-labelledby="preview-title">
+        <h3 id="preview-title" class="part-title">On the court</h3>
+        <app-stage [drills]="preview()" [start]="startTime()" label="Preview of the chosen drills" />
+      </section>
     </div>
 
     <div class="mt-4">
@@ -116,7 +122,7 @@
         <button type="submit" class="btn btn-eagles btn-touch" [disabled]="saving()">
           <i class="bi bi-check-lg me-1" aria-hidden="true"></i>{{ saving() ? 'Saving…' : 'Save training' }}
         </button>
-        <a class="btn btn-outline-secondary btn-touch" [routerLink]="id() ? ['/trainings', id()] : '/trainings'">Cancel</a>
+        <a class="btn btn-outline-secondary btn-touch" [routerLink]="id() ? ['/trainings', id()] : '/calendar'">Cancel</a>
       </div>
     </div>
   </form>

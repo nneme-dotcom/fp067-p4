@@ -27,9 +27,6 @@ import TrainingScreen from './src/screens/TrainingScreen';
 import MatchScreen from './src/screens/MatchScreen';
 import ChoosePlayerScreen from './src/screens/ChoosePlayerScreen';
 import CalendarScreen from './src/screens/CalendarScreen';
-import DrillsScreen from './src/screens/DrillsScreen';
-import DetailScreen from './src/screens/DetailScreen';
-import VideoScreen from './src/screens/VideoScreen';
 import { RootStackParamList } from './src/navigation/types';
 import { Player } from './src/models/player';
 import { loadSavedPlayer, savePlayer } from './src/services/players';
@@ -90,9 +87,6 @@ const linking: LinkingOptions<RootStackParamList> = {
       Training: { path: 'training/:id', parse: { openedAt: Number } },
       Match: { path: 'match/:id', parse: { openedAt: Number } },
       Calendar: 'calendar',
-      Drills: 'drills',
-      Detail: 'drill/:id',
-      Video: 'drill/:id/video',
     },
   },
 };
@@ -265,9 +259,6 @@ export default function App() {
               />
               <Stack.Screen name="Match" component={MatchScreen} getId={({ params }) => params.id} options={{ headerTitle: 'Match' }} />
               <Stack.Screen name="Calendar" component={CalendarScreen} options={{ headerTitle: 'Calendar' }} />
-              <Stack.Screen name="Drills" component={DrillsScreen} options={{ headerTitle: 'Drills' }} />
-              <Stack.Screen name="Detail" component={DetailScreen} options={{ headerTitle: 'Drill' }} />
-              <Stack.Screen name="Video" component={VideoScreen} options={{ headerTitle: 'Video' }} />
             </Stack.Navigator>
           </NavigationContainer>
           {notice ? (

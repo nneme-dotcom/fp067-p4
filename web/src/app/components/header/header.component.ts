@@ -22,7 +22,7 @@ export class HeaderComponent {
 
   protected async signOut(): Promise<void> {
     // Primero se sale de la página: si hay cambios sin guardar, se puede cancelar
-    if ((await this.router.navigate(['/drills'])) === false) return;
+    if ((await this.router.navigate(['/login'])) === false) return;
     await this.push.stop();
     await this.auth.signOut();
   }

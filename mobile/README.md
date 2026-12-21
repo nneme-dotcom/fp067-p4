@@ -1,14 +1,13 @@
 # FP067 · Producto 4 · App móvil de las jugadoras
 
-App en **React Native (Expo)** para las jugadoras de VBE Eagles Echternach. Cada jugadora ve los entrenamientos y los partidos a los que está convocada, recibe un **aviso push** cuando el entrenador crea o cambia uno y responde si va o no. Al aceptar, ve los drills. Conserva la biblioteca de drills, el detalle y el vídeo del Producto 3.
+App en **React Native (Expo)** para las jugadoras de VBE Eagles Echternach. Cada jugadora ve los entrenamientos y los partidos a los que está convocada, recibe un **aviso push** cuando el entrenador crea o cambia uno y responde si va o no. Al aceptar, ve los drills del entrenamiento en un solo campo, el mismo que ve el entrenador en la web.
 
 ## Pantallas
-- **My call-ups** (inicio): los entrenamientos y los partidos de la jugadora, separados en próximos y pasados, con su respuesta. Desde aquí se abren el calendario y la biblioteca de drills, se cambia de jugadora y se elige el tema claro u oscuro.
+- **My call-ups** (inicio): los entrenamientos y los partidos de la jugadora, separados en próximos y pasados, con su respuesta. Desde aquí se abre el calendario, se cambia de jugadora y se elige el tema claro u oscuro.
 - **Who are you?**: lista de jugadoras. Sale la primera vez que se abre la app y la elección se guarda en el móvil (AsyncStorage). No hay login.
-- **Training**: fecha, hora, lugar, notas y los botones **I'm going** / **I can't go**. El que está en lima es la respuesta actual, y se puede cambiar. Los drills, en orden y con sus minutos, se ven al aceptar el entrenamiento o un partido de esa semana.
+- **Training**: fecha, hora, lugar, notas y los botones **I'm going** / **I can't go**. El que está en lima es la respuesta actual, y se puede cambiar. Los drills se ven al aceptar el entrenamiento o un partido de esa semana: un campo 3D en un WebView (`src/components/StageView.tsx`), con ‹ › para pasar de drill. La página es `web/public/stage/`: con los emuladores la sirve la web del PC (`10.0.2.2:4200`); si no, la web publicada.
 - **Match**: fecha, hora, si es en casa o fuera y los mismos botones. Al aceptar salen los entrenamientos de esa semana.
 - **Calendar**: los entrenamientos y los partidos, por semanas o por meses. Al tocar un día se ve solo lo de ese día. Todo lo cambia el entrenador en la web.
-- **Drills**, **Drill** y **Video**: la biblioteca del Producto 3, solo lectura.
 
 ## Avisos push
 El código está en [`App.tsx`](App.tsx). Los avisos los mandan las Cloud Functions; la app se registra y los trata:

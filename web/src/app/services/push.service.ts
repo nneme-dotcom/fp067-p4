@@ -3,7 +3,7 @@ import { Firestore, doc, serverTimestamp, setDoc } from '@angular/fire/firestore
 import { Messaging, deleteToken, getToken, isSupported, onMessage } from '@angular/fire/messaging';
 import { Router } from '@angular/router';
 import pushConfig from '../push.config.json';
-import { withTimeout } from '../timeout';
+import { TimeoutError, withTimeout } from '../timeout';
 import { NoticeService } from './notice.service';
 
 /** Cómo están los avisos en este navegador. */
@@ -15,7 +15,15 @@ const PROBLEMS: Partial<Record<PushStatus, string>> = {
   unsupported: 'This browser does not support push notifications.',
   missingKey:
     'Notifications are not set up yet: add the public VAPID key from the Firebase console to src/app/push.config.json.',
-  failed: 'Notifications could not be turned on. Check your connection and try again.',
+};
+
+// Solo mostramos la etapa y el código. Los mensajes completos pueden incluir datos del dispositivo.
+const STEPS = {
+  permission: 'The browser could not request notification permission. Check the permissions for this site.',
+  worker: 'The notification service could not start. Reload the page and try again.',
+  subscription: 'This browser could not subscribe to push notifications. Try a regular window in another browser.',
+  registration: 'Firebase could not register this browser for push notifications. Try again.',
+  save: 'The app could not save this browser in Firestore. Check your coach sign-in and connection.',
 };
 
 /** La página del entrenamiento o del partido del que habla un aviso. */
@@ -63,7 +71,15 @@ export class PushService {
 
     if (status === 'off' || status === 'failed') {
       this.status.set('working');
-      const permission = await Notification.requestPermission();
+      let permission = Notification.permission;
+      if (permission === 'default') {
+        try {
+          permission = await Notification.requestPermission();
+        } catch (err) {
+          this.fail('permission', err);
+          return;
+        }
+      }
 
       if (permission === 'granted') {
         await this.connect();
@@ -90,14 +106,17 @@ export class PushService {
   /** Pide el token a Firebase Cloud Messaging y lo guarda en `devices`. */
   private async connect(): Promise<void> {
     this.status.set('working');
+    let step: keyof typeof STEPS = 'worker';
     try {
       await navigator.serviceWorker.register('/firebase-messaging-sw.js');
       // La primera vez tarda un momento en activarse, y sin él activo no hay token
-      const serviceWorkerRegistration = await navigator.serviceWorker.ready;
+      const serviceWorkerRegistration = await withTimeout(navigator.serviceWorker.ready);
+      step = 'subscription';
       const token = await this.run(() =>
         getToken(this.injector.get(Messaging), { vapidKey: pushConfig.vapidKey, serviceWorkerRegistration }),
       );
 
+      step = 'save';
       // El id del documento es el token: si se repite, no se crea otro dispositivo
       await withTimeout(
         this.run(() =>
@@ -111,9 +130,19 @@ export class PushService {
       );
       this.status.set('on');
     } catch (err) {
-      console.error('Could not turn on the notifications:', err);
-      this.status.set('failed');
+      this.fail(step, err);
     }
+  }
+
+  private fail(step: keyof typeof STEPS, err: unknown): void {
+    let code = err instanceof Error ? err.name : 'Error';
+    if (err instanceof TimeoutError) code = 'timeout';
+    if (err && typeof err === 'object' && 'code' in err && typeof err.code === 'string') {
+      if (/^[a-z-]+(\/[a-z-]+)?$/.test(err.code)) code = err.code;
+    }
+    if (step === 'subscription' && /^(messaging|installations)\//.test(code)) step = 'registration';
+    this.status.set('failed');
+    this.notices.show({ kind: 'danger', text: `${STEPS[step]} (${code})` });
   }
 
   private listen(): void {
